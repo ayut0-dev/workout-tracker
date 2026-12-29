@@ -1,6 +1,6 @@
 # 0020. Exercise instructions: a lifter-written text and link per exercise
 
-- Status: accepted; superseded in part by ADR-0022 and ADR-0023
+- Status: accepted; superseded in part by ADR-0022, ADR-0023 and ADR-0028
 - Date: 2026-11-22
 
 > Superseded in part by [ADR-0022](0022-bundled-exercise-animations.md): the
@@ -14,6 +14,9 @@
 > Superseded in part by [ADR-0023](0023-starter-exercise-list.md): the app
 > also ships a starter list of exercise names and measures, added to the
 > library only when the lifter asks.
+>
+> Superseded in part by [ADR-0028](0028-play-exercise-videos-in-the-app.md): a
+> YouTube link can be played in the workout card, after a tap.
 
 ## Context
 

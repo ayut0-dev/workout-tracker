@@ -920,6 +920,14 @@ fieldset {
 	overflow-wrap: anywhere;
 }
 
+.exercise-video {
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	border: 0;
+	border-radius: 12px;
+	background: #000;
+}
+
 .instructions-body a {
 	justify-self: start;
 	overflow-wrap: anywhere;

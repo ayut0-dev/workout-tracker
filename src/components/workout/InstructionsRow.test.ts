@@ -67,13 +67,17 @@ describe("InstructionsRow", () => {
 describe("InstructionsPanel", () => {
 	afterEach(() => vi.unstubAllGlobals());
 
-	function renderPanel(open: boolean, picture: ExercisePicture | undefined) {
+	function renderPanel(
+		open: boolean,
+		picture: ExercisePicture | undefined,
+		url?: string,
+	) {
 		return renderToStaticMarkup(
 			createElement(InstructionsPanel, {
 				id: "panel",
 				open,
 				text: "Lorem.",
-				url: undefined,
+				url,
 				exerciseName,
 				picture,
 			}),
@@ -96,5 +100,21 @@ describe("InstructionsPanel", () => {
 		const html = renderPanel(true, undefined);
 		expect(html).toContain("Lorem.");
 		expect(html).not.toMatch(/<img|<svg/);
+	});
+
+	it("offers a YouTube video without contacting YouTube, and keeps the link", () => {
+		const url = "https://www.youtube.com/watch?v=-rsIS-wl-ig";
+		const html = renderPanel(true, undefined, url);
+		expect(html).toContain("Watch video");
+		expect(html).toContain(`href="${url}"`);
+		expect(html).not.toMatch(/<iframe|<img|<script/);
+	});
+
+	it("has no video when closed or when the link is not a YouTube video", () => {
+		const youTube = "https://youtu.be/-rsIS-wl-ig";
+		expect(renderPanel(false, undefined, youTube)).not.toContain("Watch video");
+		expect(
+			renderPanel(true, undefined, "https://example.test/video"),
+		).not.toContain("Watch video");
 	});
 });

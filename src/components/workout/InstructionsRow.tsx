@@ -5,7 +5,9 @@ import {
 	getLinkLabel,
 	type InstructionsToShow,
 } from "../../lib/instructions";
+import { getYouTubeVideoId } from "../../lib/video";
 import { ExercisePictureView } from "../ExercisePictureView";
+import { ExerciseVideo } from "./ExerciseVideo";
 
 type PictureProps = {
 	exerciseName: string;
@@ -22,8 +24,8 @@ type InstructionsRowProps = PictureProps & {
  * animation or photos, then its instructions. Always collapsed when the card
  * appears, one tap opens or closes it. The text is plain text with its line
  * breaks kept; the link shows its host and opens in a new tab, and is left
- * out unless it is a safe http(s) link. Nothing at all when there is nothing
- * to show.
+ * out unless it is a safe http(s) link. A YouTube link can also be played in
+ * the row (ADR-0028). Nothing at all when there is nothing to show.
  */
 export function InstructionsRow({
 	instructions,
@@ -63,7 +65,10 @@ function InstructionsToggle(props: InstructionsToShow & PictureProps) {
 	);
 }
 
-/** What the row opens. The picture exists only while open, so closed cards run no animation loop. */
+/**
+ * What the row opens. The picture and video exist only while open, so closed
+ * cards run no animation loop and closing the row stops the video.
+ */
 export function InstructionsPanel({
 	id,
 	open,
@@ -72,12 +77,20 @@ export function InstructionsPanel({
 	exerciseName,
 	picture,
 }: InstructionsToShow & PictureProps & { id: string; open: boolean }) {
+	const videoId = url === undefined ? undefined : getYouTubeVideoId(url);
 	return (
 		<div id={id} className="instructions-body" hidden={!open}>
 			{open && picture !== undefined && (
 				<ExercisePictureView picture={picture} exerciseName={exerciseName} />
 			)}
 			{text !== undefined && <p className="instructions-text">{text}</p>}
+			{open && videoId !== undefined && (
+				<ExerciseVideo
+					key={videoId}
+					videoId={videoId}
+					exerciseName={exerciseName}
+				/>
+			)}
 			{url !== undefined && (
 				<a href={url} target="_blank" rel="noopener noreferrer">
 					{getLinkLabel(url)} <span aria-hidden="true">↗</span>

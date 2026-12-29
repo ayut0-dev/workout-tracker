@@ -191,13 +191,13 @@ props. Lint, typecheck, build and test pass (1057 passed, 2 skipped).
 
 ---
 
-# Play an exercise's YouTube video inside the workout card
+# #165 Play an exercise's YouTube video inside the workout card
 
 Class: feature. One issue, one PR. Owner chose "exercise how-to, in app"
 (2026-12-29) over an easier link, any video, or own video files.
 
 **Reverses ADR-0020 in part** ("a link is never fetched, embedded or
-previewed"), and adds the app's first third-party content. New ADR-0027.
+previewed"), and adds the app's first third-party content. New ADR-0028.
 
 - **Behaviour:** an open Instructions row with a YouTube link shows a "Watch
   video" button. A tap replaces it with the player, inline at 16:9. Closing the
@@ -211,13 +211,20 @@ previewed"), and adds the app's first third-party content. New ADR-0027.
   from the stored URL. Links that are not YouTube stay plain links.
 - **Unchanged:** Dexie schema, backup format, bundled links, worker.
 
-- [ ] Owner approves the plan.
-- [ ] ADR-0027; mark ADR-0020 superseded in part; update GLOSSARY.md.
-- [ ] Test first: `getYouTubeVideoId(url)` and `buildVideoEmbedUrl(id)` in
+- [x] Owner approves the plan.
+- [x] ADR-0028; mark ADR-0020 superseded in part; update GLOSSARY.md.
+- [x] Test first: `getYouTubeVideoId(url)` and `buildVideoEmbedUrl(id)` in
   `src/lib/video.ts` (watch, youtu.be, shorts, embed, m. links; rejects
   look-alike hosts and malformed IDs; keeps a start time out of scope).
-- [ ] Test first: `ExerciseVideo` component; no iframe before the tap or while
+- [x] Test first: `ExerciseVideo` component; no iframe before the tap or while
   the row is closed.
-- [ ] Verify commands, self-review, check in the built app at 390px.
+- [x] Verify commands, self-review, check in the built app at 390px.
 - [ ] Owner checks on the iPhone home screen app: inline playback, and that the
   rest timer and its notification still work while a video plays.
+
+Review: lint, typecheck, build and test pass (1080 passed, 2 skipped). In the
+built app at 390px: no outside request before the tap; YouTube's real player
+loads inline with the right video and stays loaded while a set is logged and
+the rest timer starts; closing the row removes it. The video stream itself was
+blocked by the sandbox's network, so playback is not confirmed. YouTube reports
+all 16 bundled videos as playable when embedded.
