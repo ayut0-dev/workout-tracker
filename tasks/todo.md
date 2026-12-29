@@ -233,7 +233,7 @@ all 16 bundled videos as playable when embedded.
 
 # Stretch pole exercises with a video each
 
-Status: proposed 2026-12-29, waiting for the owner's go-ahead.
+Status: ten exercises approved by the owner 2026-12-29.
 
 ## Problem
 
@@ -265,18 +265,23 @@ the videos themselves have not been watched.
 
 ## Changes
 
-- [ ] `src/assets/starter-exercises.json`: add the ten (62 → 72).
-- [ ] `src/assets/exercise-instructions.json`: add the ten (48 → 58), with text
-  and link. The owner confirms the wording before merge (ADR-0024).
-- [ ] Tests: update both counts, and let the instructions file cover block 1
-  plus the stretch pole exercises instead of exactly block 1.
-- [ ] ADR-0023 and ADR-0024: record that the lists now go beyond block 1.
+- [x] `src/assets/starter-exercises.json`: add the ten (62 → 72).
+- [x] `src/assets/exercise-instructions.json`: add the ten (48 → 58), with text
+  and link.
+- [x] Tests: update both counts, and let the instructions file cover every
+  starter exercise without an animation instead of exactly block 1.
+- [x] ADR-0023 and ADR-0024: record that the lists now go beyond block 1.
 
 No schema, import or UI change. On the phone: Settings → add the starter
 exercises, then import the included instructions.
 
-## Open question
+- [ ] Owner checks the videos and the wording before merge (ADR-0024).
 
-Exercises only, or also a ready-made routine to start as a workout? The app
-ships no templates, so a routine would be a `programs/stretch-pole.json` file
-that the lifter imports like block 1.
+## No ready-made routine
+
+The owner uses these as a warm-up, so no `programs/stretch-pole.json` ships;
+the lifter adds the exercises to a workout or template.
+
+Review: lint, typecheck, build and test pass (1056 passed, 2 skipped). In the
+built app at 390px, the two Settings imports add all ten, and the workout card
+shows the text and the video link.

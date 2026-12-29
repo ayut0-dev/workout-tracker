@@ -18,8 +18,8 @@ async function readShippedEntries() {
 }
 
 describe("readBundledInstructions", () => {
-	it("returns a valid file with the 48 shipped exercises", async () => {
-		expect(await readShippedEntries()).toHaveLength(48);
+	it("returns a valid file with the 58 shipped exercises", async () => {
+		expect(await readShippedEntries()).toHaveLength(58);
 	});
 
 	it("links a video for exactly the starter exercises with no animation or photos", async () => {

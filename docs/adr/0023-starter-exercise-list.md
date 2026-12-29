@@ -33,6 +33,10 @@ repo (the program file and ADR-0022), so no new wording is published.
   exercise is in it with the measure the program import would give it, every
   animation in the bundled file is in it, and no name appears twice ignoring
   case and spacing. The app never reads the program file to build the list.
+- **Exercises beyond those two files** (added 2026-12-29): the owner may add
+  others to the list. The first are ten stretch pole exercises, a warm-up, for
+  72 in all. The test checks that the two files are covered, not that nothing
+  else is in the list.
 - **Added on request, additive only.** `planStarterImport` lists what would
   be added and what the library already has; `addStarterExercises` plans
   again inside one transaction and creates only the missing ones, with their

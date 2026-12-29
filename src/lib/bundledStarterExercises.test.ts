@@ -9,8 +9,8 @@ import { readBundledAnimations } from "./bundledAnimations";
 import { readBundledStarterExercises } from "./bundledStarterExercises";
 
 /**
- * Keeps the shipped starter list (ADR-0023) in step with the files it is
- * built from: every exercise of `programs/block-1.json`, with its measure,
+ * Keeps the shipped starter list (ADR-0023) in step with the files it must
+ * cover: every exercise of `programs/block-1.json`, with its measure,
  * and every exercise the bundled animation file names, so the included
  * animations match once the starters are added.
  */
@@ -23,8 +23,8 @@ async function readStarterMeasures(): Promise<Map<string, SetMeasure>> {
 }
 
 describe("readBundledStarterExercises", () => {
-	it("returns a valid starter file with 62 exercises", async () => {
-		expect(await readStarterMeasures()).toHaveProperty("size", 62);
+	it("returns a valid starter file with 72 exercises", async () => {
+		expect(await readStarterMeasures()).toHaveProperty("size", 72);
 	});
 
 	it("holds every block-1 exercise with the measure the program gives it", async () => {

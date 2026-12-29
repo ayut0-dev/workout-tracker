@@ -33,6 +33,9 @@ have none, and an animation entry cannot carry text without pose frames.
   `instructionsUrl` to a YouTube video, chosen by hand. The file shipped no
   links before (#130). A link redistributes nothing, so the licence limits
   found in #124 do not apply. Easy Cardio can be any activity and has none.
+- **Every starter exercise is explained** (added 2026-12-29): the file covers
+  exactly the starter exercises (ADR-0023) the animation file does not, no
+  longer only block 1. The ten stretch pole exercises are the first beyond it.
 
 ## Consequences
 

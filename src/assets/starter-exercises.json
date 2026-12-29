@@ -199,6 +199,46 @@
 			"measure": "weight-reps"
 		},
 		{
+			"name": "Stretch Pole Arm Flap",
+			"measure": "reps"
+		},
+		{
+			"name": "Stretch Pole Breathing",
+			"measure": "seconds"
+		},
+		{
+			"name": "Stretch Pole Butterfly Stretch",
+			"measure": "seconds"
+		},
+		{
+			"name": "Stretch Pole Chest Stretch",
+			"measure": "seconds"
+		},
+		{
+			"name": "Stretch Pole Diagonal Stretch",
+			"measure": "seconds"
+		},
+		{
+			"name": "Stretch Pole Floor Scrub",
+			"measure": "reps"
+		},
+		{
+			"name": "Stretch Pole Foot Wiper",
+			"measure": "reps"
+		},
+		{
+			"name": "Stretch Pole Knee Shake",
+			"measure": "reps"
+		},
+		{
+			"name": "Stretch Pole Scapula Reach",
+			"measure": "reps"
+		},
+		{
+			"name": "Stretch Pole Small Sway",
+			"measure": "seconds"
+		},
+		{
 			"name": "Suitcase Carry",
 			"measure": "distance"
 		},
