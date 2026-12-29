@@ -2,6 +2,7 @@ import { type ReactNode, useState } from "react";
 import { TemplateList } from "../components/templates/TemplateList";
 import { ActiveWorkout } from "../components/workout/ActiveWorkout";
 import { ExercisePicker } from "../components/workout/ExercisePicker";
+import { FinishedWorkoutDialog } from "../components/workout/FinishedWorkoutDialog";
 import { PreviousSet } from "../components/workout/PreviousSet";
 import { ProgressionSuggestions } from "../components/workout/ProgressionSuggestions";
 import type { Exercise, WeightUnit, WorkoutSet } from "../db/types";
@@ -19,7 +20,9 @@ import { usePreviousSets } from "../hooks/usePreviousSets";
 import { useProgressionSuggestions } from "../hooks/useProgressionSuggestions";
 import { useSettings } from "../hooks/useSettings";
 import { templateActions, useTemplates } from "../hooks/useTemplates";
+import { useWorkoutDetail } from "../hooks/useWorkoutHistory";
 import { describeExerciseNameError } from "../lib/exerciseLibrary";
+import { summarizeFinishedWorkout } from "../lib/finishedWorkout";
 import { formatPreviousSet, planFillFromPrevious } from "../lib/previousSets";
 import { describeTemplateFromWorkout } from "../lib/templates";
 
@@ -43,6 +46,8 @@ export function Workout({ onSetCompleted }: WorkoutProps) {
 	const templates = useTemplates();
 	/** The workout just finished, offered to be saved as a template (#31). */
 	const [finishedId, setFinishedId] = useState<string | null>(null);
+	/** The workout whose summary is popped up, until it is closed. */
+	const [summaryId, setSummaryId] = useState<string | null>(null);
 
 	/** Runs a write, showing its error instead of losing it. */
 	function run(write: () => Promise<unknown>) {
@@ -80,6 +85,13 @@ export function Workout({ onSetCompleted }: WorkoutProps) {
 					</p>
 				</header>
 				{messages}
+				{summaryId !== null && (
+					<FinishedSummary
+						workoutId={summaryId}
+						weightUnit={settings.weightUnit}
+						onClose={() => setSummaryId(null)}
+					/>
+				)}
 				{finishedId !== null && (
 					<button
 						type="button"
@@ -137,8 +149,39 @@ export function Workout({ onSetCompleted }: WorkoutProps) {
 				setNotice(`Saved “${name}”.`);
 				// The workout that just finished is the one that was active.
 				setFinishedId(active.detail.workout.id);
+				setSummaryId(active.detail.workout.id);
 			}}
 			onDiscarded={() => setNotice("Workout discarded.")}
+		/>
+	);
+}
+
+type FinishedSummaryProps = {
+	workoutId: string;
+	weightUnit: WeightUnit;
+	onClose: () => void;
+};
+
+/**
+ * The finished workout's summary, read back from the device: a set edited
+ * just before the tap on Finish may not have reached the screen yet.
+ */
+function FinishedSummary({
+	workoutId,
+	weightUnit,
+	onClose,
+}: FinishedSummaryProps) {
+	const view = useWorkoutDetail(workoutId);
+	if (!view) return null;
+	return (
+		<FinishedWorkoutDialog
+			summary={summarizeFinishedWorkout(
+				view.detail,
+				view.exercises,
+				weightUnit,
+			)}
+			weightUnit={weightUnit}
+			onClose={onClose}
 		/>
 	);
 }
