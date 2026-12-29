@@ -188,3 +188,36 @@ Drawing keeps every accepted file valid, with no format or ADR change.
 Review: the two repeated-prop tests failed before the fix and pass after it.
 The 14 bundled animations give identical scenes at 24 phases, with and without
 props. Lint, typecheck, build and test pass (1057 passed, 2 skipped).
+
+---
+
+# Play an exercise's YouTube video inside the workout card
+
+Class: feature. One issue, one PR. Owner chose "exercise how-to, in app"
+(2026-12-29) over an easier link, any video, or own video files.
+
+**Reverses ADR-0020 in part** ("a link is never fetched, embedded or
+previewed"), and adds the app's first third-party content. New ADR-0027.
+
+- **Behaviour:** an open Instructions row with a YouTube link shows a "Watch
+  video" button. A tap replaces it with the player, inline at 16:9. Closing the
+  row removes the player and stops the video. The link to YouTube stays, as the
+  fallback when a video cannot be embedded or the phone is offline.
+- **Privacy:** nothing is requested from YouTube before the tap: no thumbnail,
+  no YouTube script. The player is a plain iframe on `www.youtube-nocookie.com`
+  with `referrerPolicy="strict-origin-when-cross-origin"` (YouTube needs the
+  origin to play). No workout data is sent.
+- **Safety:** the iframe address is built from a checked video ID only, never
+  from the stored URL. Links that are not YouTube stay plain links.
+- **Unchanged:** Dexie schema, backup format, bundled links, worker.
+
+- [ ] Owner approves the plan.
+- [ ] ADR-0027; mark ADR-0020 superseded in part; update GLOSSARY.md.
+- [ ] Test first: `getYouTubeVideoId(url)` and `buildVideoEmbedUrl(id)` in
+  `src/lib/video.ts` (watch, youtu.be, shorts, embed, m. links; rejects
+  look-alike hosts and malformed IDs; keeps a start time out of scope).
+- [ ] Test first: `ExerciseVideo` component; no iframe before the tap or while
+  the row is closed.
+- [ ] Verify commands, self-review, check in the built app at 390px.
+- [ ] Owner checks on the iPhone home screen app: inline playback, and that the
+  rest timer and its notification still work while a video plays.
