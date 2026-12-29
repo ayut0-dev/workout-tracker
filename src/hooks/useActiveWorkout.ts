@@ -1,12 +1,13 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, type WorkoutDetail } from "../db";
-import type { Exercise, Workout } from "../db/types";
+import type { Exercise } from "../db/types";
 import {
 	addSet,
 	addWorkoutExercise,
 	type CompletedSet,
 	completeSet,
 	deleteWorkout,
+	type FinishWorkoutResult,
 	findActiveWorkoutDetail,
 	finishWorkout,
 	moveWorkoutExercise,
@@ -61,7 +62,7 @@ export const workoutLogActions = {
 	},
 	update: (workoutId: string, changes: { name?: string; notes?: string }) =>
 		updateWorkout(workoutId, changes),
-	finish: (workoutId: string): Promise<Workout | undefined> =>
+	finish: (workoutId: string): Promise<FinishWorkoutResult> =>
 		finishWorkout(workoutId, Date.now()),
 	discard: (workoutId: string): Promise<boolean> => deleteWorkout(workoutId),
 	addExercise: (workoutId: string, exerciseId: string) =>

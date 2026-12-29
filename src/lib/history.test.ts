@@ -56,15 +56,32 @@ describe("summarizeWorkout", () => {
 		],
 	};
 
-	it("sums complete sets' volume over every exercise and counts sets", () => {
+	it("sums complete sets' volume over every exercise and counts done sets", () => {
 		expect(summarizeWorkout(entry)).toEqual({
 			durationMs: 50 * MINUTE,
 			volumeKg: 700,
 			exercises: [
-				{ workoutExerciseId: "a", name: "Bench Press", setCount: 2 },
+				{ workoutExerciseId: "a", name: "Bench Press", setCount: 1 },
 				{ workoutExerciseId: "b", name: "Unknown exercise", setCount: 1 },
 			],
 		});
+	});
+
+	it("leaves out an exercise with no set done", () => {
+		const undone: HistoryEntry = {
+			...entry,
+			exercises: entry.exercises.map((exercise, i) =>
+				i === 0
+					? {
+							...exercise,
+							sets: exercise.sets.map(({ completedAt: _, ...set }) => set),
+						}
+					: exercise,
+			),
+		};
+		expect(summarizeWorkout(undone).exercises).toEqual([
+			{ workoutExerciseId: "b", name: "Unknown exercise", setCount: 1 },
+		]);
 	});
 
 	it("leaves warm-up sets out of the volume but still counts them as sets", () => {
@@ -92,7 +109,7 @@ describe("summarizeWorkout", () => {
 		};
 		const summary = summarizeWorkout(withWarmup);
 		expect(summary.volumeKg).toBe(500);
-		expect(summary.exercises[0]?.setCount).toBe(3);
+		expect(summary.exercises[0]?.setCount).toBe(2);
 	});
 
 	it("has no duration for a workout that has not ended", () => {

@@ -1,4 +1,6 @@
+import type { WorkoutDetail } from "../db";
 import type { WeightUnit } from "../db/types";
+import { formatQuantity } from "./quantity";
 import { parseDecimalInput, parseWeightInput } from "./units";
 
 /**
@@ -45,6 +47,34 @@ export function formatElapsed(ms: number): string {
 	const ss = String(seconds).padStart(2, "0");
 	if (hours === 0) return `${minutes}:${ss}`;
 	return `${hours}:${String(minutes).padStart(2, "0")}:${ss}`;
+}
+
+/**
+ * What to ask before finishing a workout (ADR-0029): to discard it when no set
+ * is done, to leave out the sets not done, or nothing when every set is done.
+ */
+export type FinishPrompt =
+	| { action: "discard"; question: string }
+	| { action: "finish"; question: string | undefined };
+
+export function buildFinishPrompt(
+	exercises: WorkoutDetail["exercises"],
+): FinishPrompt {
+	const sets = exercises.flatMap((entry) => entry.sets);
+	const undone = sets.filter((set) => set.completedAt === undefined).length;
+	if (undone === sets.length) {
+		return {
+			action: "discard",
+			question:
+				"No set is marked done, so there is nothing to save. Discard this workout?",
+		};
+	}
+	if (undone === 0) return { action: "finish", question: undefined };
+	const verb = undone === 1 ? "is" : "are";
+	return {
+		action: "finish",
+		question: `${formatQuantity(undone, "set", "sets")} ${verb} not marked done and will not be saved. Finish this workout?`,
+	};
 }
 
 /**
