@@ -66,5 +66,6 @@ rules for it, and how a backup is checked.
 - A backup holding a non-web link (hand-edited, or from a future version
   with looser rules) is rejected rather than partly restored; the error names
   the exercise field.
-- Not shown in History, the exercise picker or the template editor; adding
-  them there later needs no data change.
+- Not shown in History or the template editor; adding them there later needs no
+  data change. The exercise picker shows them in the preview that confirms an
+  exercise before it is added.

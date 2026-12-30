@@ -1293,8 +1293,10 @@ fieldset {
 
 /* ---- Finished workout pop-up ---- */
 
-/* The exercises scroll; the totals and Done stay in view. */
-.finished[open] {
+/* The exercises scroll; the totals and Done stay in view. The exercise
+   preview is the same pop-up: its body scrolls, its buttons stay in view. */
+.finished[open],
+.exercise-preview[open] {
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
@@ -1312,11 +1314,13 @@ fieldset {
 	border-radius: 16px;
 }
 
-.finished::backdrop {
+.finished::backdrop,
+.exercise-preview::backdrop {
 	background: rgb(0 0 0 / 0.5);
 }
 
-.finished-title {
+.finished-title,
+.exercise-preview-title {
 	margin: 0;
 	font-size: 22px;
 	line-height: 1.2;
@@ -1366,6 +1370,21 @@ fieldset {
 	font-size: 14px;
 	color: var(--muted);
 	font-variant-numeric: tabular-nums;
+}
+
+/* ---- Exercise preview pop-up ---- */
+
+.exercise-preview-body {
+	flex: 0 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.exercise-preview-actions {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
 }
 
 /* ---- Backup (#37) ---- */
