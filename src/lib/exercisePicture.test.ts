@@ -13,7 +13,7 @@ const animation: ExerciseAnimation = {
 	frames: [],
 	props: [],
 };
-const NAME_WITH_PHOTOS = "Bench Press (Barbell)";
+const NAME_WITH_PHOTOS = "Deadlift (Barbell)";
 
 describe("findExercisePicture", () => {
 	it("shows the stored animation even when there are photos", () => {
@@ -27,8 +27,8 @@ describe("findExercisePicture", () => {
 		expect(findExercisePicture(NAME_WITH_PHOTOS, null)).toEqual({
 			kind: "photos",
 			paths: [
-				"/exercise-photos/Barbell_Bench_Press_-_Medium_Grip/0.jpg",
-				"/exercise-photos/Barbell_Bench_Press_-_Medium_Grip/1.jpg",
+				"/exercise-photos/Barbell_Deadlift/0.jpg",
+				"/exercise-photos/Barbell_Deadlift/1.jpg",
 			],
 		});
 	});
@@ -39,5 +39,31 @@ describe("findExercisePicture", () => {
 
 	it("shows nothing while the animation is still loading", () => {
 		expect(findExercisePicture(NAME_WITH_PHOTOS, undefined)).toBeUndefined();
+	});
+
+	it("shows the 3D figure first, keeping the flat picture as fallback", () => {
+		expect(findExercisePicture("squat  (barbell)", null)).toEqual({
+			kind: "figure",
+			figureName: "Squat (Barbell)",
+			fallback: {
+				kind: "photos",
+				paths: [
+					"/exercise-photos/Barbell_Squat/0.jpg",
+					"/exercise-photos/Barbell_Squat/1.jpg",
+				],
+			},
+		});
+		expect(findExercisePicture("Inverted Row", animation)).toMatchObject({
+			kind: "figure",
+			fallback: { kind: "animation" },
+		});
+	});
+
+	it("does not wait for the stored animation to show a figure", () => {
+		expect(findExercisePicture("Inverted Row", undefined)).toEqual({
+			kind: "figure",
+			figureName: "Inverted Row",
+			fallback: undefined,
+		});
 	});
 });

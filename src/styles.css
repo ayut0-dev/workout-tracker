@@ -285,6 +285,32 @@ button:disabled {
 	overflow: visible;
 }
 
+/* The 3D figure. Sideways drags turn it; up and down still scroll the page. */
+.figure-stage {
+	position: relative;
+	height: clamp(260px, 42vh, 380px);
+	background: var(--surface);
+	border-radius: 16px;
+	overflow: hidden;
+}
+
+.figure-stage canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	touch-action: pan-y;
+	cursor: grab;
+}
+
+.figure-loading {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	margin: 0;
+	color: var(--muted);
+}
+
 .pictogram-controls {
 	display: flex;
 	flex-wrap: wrap;

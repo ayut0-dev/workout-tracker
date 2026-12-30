@@ -19,7 +19,7 @@ import {
 import { useSettings } from "../hooks/useSettings";
 import { describeExerciseNameError } from "../lib/exerciseLibrary";
 
-/** The exercise's pictogram, or its photos when it has no animation. */
+/** The exercise's 3D figure, pictogram or photos. */
 function LibraryPicture({ exercise }: { exercise: Exercise }) {
 	const picture = useExercisePicture(exercise.id, exercise.name);
 	return (

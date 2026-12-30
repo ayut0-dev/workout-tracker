@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ExerciseAnimation } from "../db/types";
+import { checkPrefersReducedMotion } from "../lib/motion";
 import {
 	advanceElapsed,
 	buildPictogramScene,
@@ -89,10 +90,6 @@ export function PictogramFigure({
 			{scene.shapes.map(renderShape)}
 		</svg>
 	);
-}
-
-function checkPrefersReducedMotion(): boolean {
-	return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /** A looping pictogram of the exercise with play/pause, speed and equipment controls. */
