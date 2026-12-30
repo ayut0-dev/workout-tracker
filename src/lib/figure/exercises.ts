@@ -61,7 +61,7 @@ function getGripCenter({ l, r }: Joints): Vector3 {
 const OVERHAND: Vec3 = [-1, 0, 0];
 const PULLEY: Vec3 = [0, 2.12, 0.06];
 /** In front and to the dumbbell side, so the band clears the front knee. */
-const BAND_ANCHOR: Vec3 = [-0.8, 0.12, 0.95];
+const BAND_ANCHOR: Vec3 = [-1.3, 0.12, 0.95];
 
 const squat: FigureExercise = {
 	name: "Squat (Barbell)",
