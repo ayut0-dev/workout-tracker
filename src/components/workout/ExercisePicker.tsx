@@ -4,19 +4,24 @@ import { SETTINGS_PATH } from "../../lib/routes";
 import { ExerciseList } from "../ExerciseList";
 import { ExerciseNameForm } from "../ExerciseNameForm";
 import { Link } from "../Link";
+import { ExercisePreviewDialog } from "./ExercisePreviewDialog";
 
 type ExercisePickerProps = {
 	/** Library exercises matching the query; undefined while loading. */
 	exercises: Exercise[] | undefined;
 	query: string;
 	onQueryChange: (query: string) => void;
+	/** Called once the exercise is confirmed in its preview. */
 	onPick: (exercise: Exercise) => void;
 	/** Creates a new exercise and adds it; resolves to an error message, or null. */
 	onCreate: (name: string) => Promise<string | null>;
 	onCancel: () => void;
 };
 
-/** Picks an exercise to add to the workout, or creates a new one. */
+/**
+ * Picks an exercise to add to a workout or template, previewing it first, or
+ * creates a new one, which has nothing to preview and is added at once.
+ */
 export function ExercisePicker({
 	exercises,
 	query,
@@ -27,6 +32,7 @@ export function ExercisePicker({
 }: ExercisePickerProps) {
 	const searchId = useId();
 	const [creating, setCreating] = useState(false);
+	const [previewed, setPreviewed] = useState<Exercise | null>(null);
 	return (
 		<section className="picker" aria-labelledby={`${searchId}-title`}>
 			<div className="picker-head">
@@ -66,7 +72,7 @@ export function ExercisePicker({
 			{exercises && (
 				<ExerciseList
 					exercises={exercises}
-					onSelect={onPick}
+					onSelect={setPreviewed}
 					empty={
 						query.trim() === "" ? (
 							<>
@@ -77,6 +83,13 @@ export function ExercisePicker({
 							"No exercise matches that name."
 						)
 					}
+				/>
+			)}
+			{previewed && (
+				<ExercisePreviewDialog
+					exercise={previewed}
+					onConfirm={() => onPick(previewed)}
+					onClose={() => setPreviewed(null)}
 				/>
 			)}
 		</section>
