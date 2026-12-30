@@ -53,7 +53,7 @@ export function HistoryRow({ entry, weightUnit }: HistoryRowProps) {
 					</span>
 				</span>
 				{shown.length === 0 ? (
-					<span className="history-exercises">No exercises</span>
+					<span className="history-exercises">No sets done</span>
 				) : (
 					<span className="history-exercises">
 						{shown.map((exercise) => (

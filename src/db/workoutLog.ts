@@ -112,21 +112,62 @@ export async function updateWorkout(
 }
 
 /**
- * Ends the active workout, keeping it as history. Returns undefined when the
- * workout does not exist or has already ended.
+ * A workout with no complete set is not finished: nothing was performed, so
+ * there is nothing to keep as history (ADR-0029). It stays active.
+ */
+export type FinishWorkoutResult =
+	| { ok: true; workout: Workout }
+	| { ok: false; reason: "not-active" | "no-complete-sets" };
+
+/**
+ * Ends the active workout, keeping only what was performed (ADR-0029): sets
+ * not marked done, and exercises with no set done, are deleted in the same
+ * transaction. Destructive: confirm first when sets will be left out.
  */
 export async function finishWorkout(
 	workoutId: string,
 	endedAt: number,
 	database: WorkoutDB = db,
-): Promise<Workout | undefined> {
-	return database.transaction("rw", database.workouts, async () => {
-		const workout = await database.workouts.get(workoutId);
-		if (!workout || workout.endedAt !== undefined) return undefined;
-		const finished: Workout = { ...workout, endedAt };
-		await database.workouts.put(finished);
-		return finished;
-	});
+): Promise<FinishWorkoutResult> {
+	return database.transaction(
+		"rw",
+		[database.workouts, database.workoutExercises, database.sets],
+		async () => {
+			const detail = await findWorkoutDetail(workoutId, database);
+			if (!detail || detail.workout.endedAt !== undefined) {
+				return { ok: false, reason: "not-active" };
+			}
+			const performed = detail.exercises.flatMap((entry) => {
+				const sets = entry.sets.filter((set) => set.completedAt !== undefined);
+				return sets.length === 0 ? [] : [{ ...entry, sets }];
+			});
+			if (performed.length === 0) {
+				return { ok: false, reason: "no-complete-sets" };
+			}
+
+			const keptExercises = performed.map((entry) => entry.workoutExercise);
+			const keptExerciseIds = new Set(keptExercises.map((we) => we.id));
+			await database.sets.bulkDelete(
+				detail.exercises
+					.flatMap((entry) => entry.sets)
+					.filter((set) => set.completedAt === undefined)
+					.map((set) => set.id),
+			);
+			await database.workoutExercises.bulkDelete(
+				detail.exercises
+					.map((entry) => entry.workoutExercise.id)
+					.filter((id) => !keptExerciseIds.has(id)),
+			);
+			await database.sets.bulkPut(
+				performed.flatMap((entry) => renumber(entry.sets)),
+			);
+			await database.workoutExercises.bulkPut(renumber(keptExercises));
+
+			const workout: Workout = { ...detail.workout, endedAt };
+			await database.workouts.put(workout);
+			return { ok: true, workout };
+		},
+	);
 }
 
 /**

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { KG_PER_LB } from "./units";
 import {
+	buildFinishPrompt,
 	buildWorkoutName,
 	formatElapsed,
 	MAX_DISTANCE_M,
@@ -145,5 +146,47 @@ describe("readDistanceField", () => {
 		expect(readDistanceField("9".repeat(20))).toEqual({ ok: false });
 		expect(readDistanceField("9".repeat(400))).toEqual({ ok: false });
 		expect(readDistanceField(`${"9".repeat(400)},5`)).toEqual({ ok: false });
+	});
+});
+
+describe("buildFinishPrompt (ADR-0029)", () => {
+	/** One exercise per argument, its sets done or not. */
+	function buildExercises(...exercises: boolean[][]) {
+		return exercises.map((sets, e) => ({
+			workoutExercise: {
+				id: `we${e}`,
+				workoutId: "w",
+				exerciseId: `e${e}`,
+				order: e,
+			},
+			sets: sets.map((done, order) => ({
+				id: `${e}-${order}`,
+				workoutExerciseId: `we${e}`,
+				order,
+				...(done ? { completedAt: 1 } : {}),
+			})),
+		}));
+	}
+
+	it("asks nothing when every set is done", () => {
+		expect(buildFinishPrompt(buildExercises([true, true], [true]))).toEqual({
+			action: "finish",
+			question: undefined,
+		});
+	});
+
+	it("says how many sets will be left out", () => {
+		expect(
+			buildFinishPrompt(buildExercises([true, false], [false])).question,
+		).toMatch(/^2 sets are not marked done/);
+		expect(buildFinishPrompt(buildExercises([true, false]))).toMatchObject({
+			action: "finish",
+			question: expect.stringMatching(/^1 set is not marked done/),
+		});
+	});
+
+	it("offers to discard when no set is done, or there are none", () => {
+		expect(buildFinishPrompt(buildExercises([false])).action).toBe("discard");
+		expect(buildFinishPrompt([]).action).toBe("discard");
 	});
 });

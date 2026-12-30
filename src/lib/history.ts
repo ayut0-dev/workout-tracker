@@ -12,7 +12,7 @@ export interface WorkoutSummary {
 	durationMs: number | undefined;
 	/** Volume of the whole workout: every exercise's complete sets, in kg. */
 	volumeKg: number;
-	/** Each exercise in order with how many sets it has. */
+	/** Each exercise performed, in order, with how many sets were done (ADR-0029). */
 	exercises: { workoutExerciseId: string; name: string; setCount: number }[];
 }
 
@@ -27,11 +27,19 @@ export function summarizeWorkout(entry: HistoryEntry): WorkoutSummary {
 			(total, exercise) => total + sumVolume(exercise.sets),
 			0,
 		),
-		exercises: entry.exercises.map((exercise) => ({
-			workoutExerciseId: exercise.workoutExercise.id,
-			name: exercise.exercise?.name ?? "Unknown exercise",
-			setCount: exercise.sets.length,
-		})),
+		exercises: entry.exercises.flatMap((exercise) => {
+			const setCount = exercise.sets.filter(
+				(set) => set.completedAt !== undefined,
+			).length;
+			if (setCount === 0) return [];
+			return [
+				{
+					workoutExerciseId: exercise.workoutExercise.id,
+					name: exercise.exercise?.name ?? "Unknown exercise",
+					setCount,
+				},
+			];
+		}),
 	};
 }
 

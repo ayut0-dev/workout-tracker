@@ -25,6 +25,7 @@ import { describeExerciseNameError } from "../lib/exerciseLibrary";
 import { summarizeFinishedWorkout } from "../lib/finishedWorkout";
 import { formatPreviousSet, planFillFromPrevious } from "../lib/previousSets";
 import { describeTemplateFromWorkout } from "../lib/templates";
+import { buildFinishPrompt } from "../lib/workoutLog";
 
 type WorkoutProps = {
 	/**
@@ -242,6 +243,25 @@ function LogWorkout({
 		});
 	}
 
+	function discard() {
+		run(async () => {
+			if (await workoutLogActions.discard(workout.id)) onDiscarded();
+		});
+	}
+
+	function finish() {
+		const { action, question } = buildFinishPrompt(view.detail.exercises);
+		if (question !== undefined && !window.confirm(question)) return;
+		if (action === "discard") {
+			discard();
+			return;
+		}
+		run(async () => {
+			const result = await workoutLogActions.finish(workout.id);
+			if (result.ok) onFinished(result.workout.name);
+		});
+	}
+
 	if (picking) {
 		return (
 			<ExercisePicker
@@ -310,21 +330,14 @@ function LogWorkout({
 				}
 				onToggleSetDone={toggleDone}
 				onRemoveSet={(id) => run(() => workoutLogActions.removeSet(id))}
-				onFinish={() =>
-					run(async () => {
-						const finished = await workoutLogActions.finish(workout.id);
-						if (finished) onFinished(finished.name);
-					})
-				}
+				onFinish={finish}
 				onDiscard={() => {
 					if (
 						window.confirm(
 							"Discard this workout? Its exercises and sets will be deleted.",
 						)
 					) {
-						run(async () => {
-							if (await workoutLogActions.discard(workout.id)) onDiscarded();
-						});
+						discard();
 					}
 				}}
 			/>

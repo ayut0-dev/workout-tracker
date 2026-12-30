@@ -37,7 +37,8 @@ schema is the version-2 one from ADR-0002; nothing here changes it.
   template in the same transaction.
 - **Order stays dense.** Removing or moving an exercise or set renumbers its
   siblings 0, 1, 2… in the same transaction (ADR-0002's integer `order`).
-- **Finish sets `endedAt`** and keeps every set as entered, done or not;
+- *(Replaced by ADR-0029: finishing keeps only complete sets.)*
+  **Finish sets `endedAt`** and keeps every set as entered, done or not;
   only complete sets count towards Volume and Estimated 1RM anyway. A workout
   that has already ended is not finished again.
 - **Discard deletes** the workout, its workout exercises and their sets in

@@ -52,6 +52,14 @@ function getFirstSet(entry: WorkoutExerciseDetail): WorkoutSet {
 	return set;
 }
 
+/** Adds an exercise and marks its first set done. */
+async function addDoneExercise(workoutId: string, exerciseId: string) {
+	const entry = await addWorkoutExercise(workoutId, exerciseId, database);
+	if (!entry) throw new Error("expected an exercise");
+	await completeSet(getFirstSet(entry).id, 2_000, database);
+	return entry;
+}
+
 /** The workout's exercises and their sets' order, as [exerciseId, order[]]. */
 async function readShape(workoutId: string) {
 	const detail = await findWorkoutDetail(workoutId, database);
@@ -118,6 +126,7 @@ describe("startWorkout", () => {
 
 	it("can start again once the active workout is finished", async () => {
 		const first = await startEmpty(1_000);
+		await addDoneExercise(first.id, "bench");
 		await finishWorkout(first.id, 1_500, database);
 
 		const second = await startWorkout(
@@ -385,14 +394,15 @@ describe("finishing and discarding", () => {
 
 	it("finishes the workout: it ends and is stored with its exercises and sets in order", async () => {
 		const workout = await startEmpty();
-		const bench = await addWorkoutExercise(workout.id, "bench", database);
-		await addWorkoutExercise(workout.id, "squat", database);
-		if (!bench) throw new Error("expected bench");
-		await addSet(bench.workoutExercise.id, database);
+		const bench = await addDoneExercise(workout.id, "bench");
+		await addDoneExercise(workout.id, "squat");
+		const second = await addSet(bench.workoutExercise.id, database);
+		if (!second) throw new Error("expected a set");
+		await completeSet(second.id, 3_000, database);
 
-		const finished = await finishWorkout(workout.id, 9_000, database);
+		const result = await finishWorkout(workout.id, 9_000, database);
 
-		expect(finished?.endedAt).toBe(9_000);
+		expect(result).toMatchObject({ ok: true, workout: { endedAt: 9_000 } });
 		expect(await findActiveWorkout(database)).toBeUndefined();
 		expect(await findActiveWorkoutDetail(database)).toBeUndefined();
 		expect(await readShape(workout.id)).toEqual([
@@ -401,17 +411,79 @@ describe("finishing and discarding", () => {
 		]);
 	});
 
+	it("leaves out sets not done and exercises with none done (ADR-0029)", async () => {
+		const past = await startEmpty(500);
+		const row = await addDoneExercise(past.id, "row");
+		await finishWorkout(past.id, 600, database);
+		// An undone set in a past workout must survive finishing another one.
+		await addSet(row.workoutExercise.id, database);
+
+		const started = await startWorkout(
+			{
+				name: "Push",
+				startedAt: 1_000,
+				exercises: [
+					{ exerciseId: "bench", sets: [{ weightKg: 60, reps: 8 }] },
+					{
+						exerciseId: "squat",
+						sets: [
+							{ weightKg: 80, reps: 5 },
+							{ weightKg: 90, reps: 5 },
+							{ weightKg: 100, reps: 5 },
+						],
+					},
+				],
+			},
+			database,
+		);
+		if (!started.ok) throw new Error("expected a new workout");
+		const { id } = started.workout;
+		const squat = (await findWorkoutDetail(id, database))?.exercises[1];
+		for (const set of squat?.sets.slice(1) ?? []) {
+			await completeSet(set.id, 2_000, database);
+		}
+
+		await finishWorkout(id, 9_000, database);
+
+		expect(await readShape(id)).toEqual([["squat", 0, [0, 1]]]);
+		const detail = await findWorkoutDetail(id, database);
+		expect(detail?.exercises[0]?.sets.map((s) => s.weightKg)).toEqual([
+			90, 100,
+		]);
+		expect(await readShape(past.id)).toEqual([["row", 0, [0, 1]]]);
+		// Nothing orphaned: two squat sets and the two row sets.
+		expect(await database.sets.count()).toBe(4);
+		expect(await database.workoutExercises.count()).toBe(2);
+	});
+
+	it("does not finish a workout with no set done; it stays active (ADR-0029)", async () => {
+		const workout = await startEmpty();
+		await addWorkoutExercise(workout.id, "bench", database);
+
+		expect(await finishWorkout(workout.id, 9_000, database)).toEqual({
+			ok: false,
+			reason: "no-complete-sets",
+		});
+
+		expect((await findActiveWorkout(database))?.id).toBe(workout.id);
+		expect(await readShape(workout.id)).toEqual([["bench", 0, [0]]]);
+	});
+
 	it("does not finish a workout twice", async () => {
 		const workout = await startEmpty();
+		await addDoneExercise(workout.id, "bench");
 		await finishWorkout(workout.id, 9_000, database);
 
-		expect(await finishWorkout(workout.id, 10_000, database)).toBeUndefined();
+		expect(await finishWorkout(workout.id, 10_000, database)).toEqual({
+			ok: false,
+			reason: "not-active",
+		});
 		expect((await database.workouts.get(workout.id))?.endedAt).toBe(9_000);
 	});
 
 	it("discards a workout with all its exercises and sets", async () => {
 		const kept = await startEmpty(500);
-		await addWorkoutExercise(kept.id, "row", database);
+		await addDoneExercise(kept.id, "row");
 		await finishWorkout(kept.id, 600, database);
 		const workout = await startEmpty(1_000);
 		const bench = await addWorkoutExercise(workout.id, "bench", database);

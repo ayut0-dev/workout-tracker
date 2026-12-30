@@ -46,7 +46,10 @@ carried in backups. The app draws it as given and never corrects it.
 
 **Workout** — One training session: a name, a start time, an end time once
 finished, and notes. A workout with no end time is in progress (the active
-workout). It holds exercises in order, each with its sets in order.
+workout). It holds exercises in order, each with its sets in order. Finishing
+it keeps only what was performed: sets not marked done, and exercises with no
+set done, are left out, and a workout with no set done cannot be finished,
+only discarded (ADR-0029).
 
 **Set** — One round of an exercise in a workout: weight, reps, and optionally
 distance, seconds, RPE and notes. The exercise's measure decides which of

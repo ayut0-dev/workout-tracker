@@ -66,6 +66,7 @@ describe("readRestWatch", () => {
 
 	it("has no active workout once it is finished", async () => {
 		const { workoutId, setId } = await startWithSet();
+		await completeSet(setId, 2, database);
 		await finishWorkout(workoutId, 3, database);
 		expect((await readRestWatch(setId, database)).activeWorkoutId).toBeNull();
 	});
