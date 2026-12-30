@@ -1,4 +1,4 @@
-import { Vector3 } from "three";
+import { Line3, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import starter from "../../assets/starter-exercises.json";
 import { FIGURE_EXERCISES } from "./exercises";
@@ -21,6 +21,37 @@ function listPoints({ core, l, r }: Joints): Vector3[] {
 	const listLimb = ({ thumb: _direction, ...points }: LimbJoints) =>
 		Object.values(points);
 	return [...Object.values(core), ...listLimb(l), ...listLimb(r)];
+}
+
+/** Room a band or cable needs around the middle of a leg, the trunk or the head. */
+const LINE_CLEARANCE_M = 0.09;
+const LINE_SAMPLES = 40;
+
+/** The closest a band or cable comes to the legs, trunk and head. */
+function measureLineClearance(exercise: FigureExercise, joints: Joints) {
+	const { core, l, r } = joints;
+	const parts = [
+		new Line3(core.pelvis, core.chest),
+		new Line3(core.neck, core.head),
+		...[l, r].flatMap(({ hip, knee, ankle }) => [
+			new Line3(hip, knee),
+			new Line3(knee, ankle),
+		]),
+	];
+	let closest = Number.POSITIVE_INFINITY;
+	for (const { place } of exercise.equipment) {
+		const placement = place(joints);
+		if (!("from" in placement)) continue;
+		const line = new Line3(placement.from, new Vector3(...placement.to));
+		for (let i = 0; i <= LINE_SAMPLES; i++) {
+			const point = line.at(i / LINE_SAMPLES, new Vector3());
+			for (const part of parts) {
+				const nearest = part.closestPointToPoint(point, true, new Vector3());
+				closest = Math.min(closest, nearest.distanceTo(point));
+			}
+		}
+	}
+	return closest;
 }
 
 function solveRep(exercise: FigureExercise) {
@@ -75,6 +106,13 @@ describe.each(
 		});
 	});
 
+	it("keeps bands and cables clear of the body", () => {
+		for (const { joints } of rep)
+			expect(measureLineClearance(exercise, joints)).toBeGreaterThan(
+				LINE_CLEARANCE_M,
+			);
+	});
+
 	it("names each muscle once", () => {
 		const muscles = [...exercise.primary, ...exercise.secondary];
 		expect(new Set(muscles).size).toBe(muscles.length);
@@ -100,5 +138,23 @@ describe("solvePose", () => {
 			return { l: { ...l, hand: [0.3, 3, 0] } };
 		};
 		expect(solvePose({ ...row, placeLimbs }, 0).reachError).toBeGreaterThan(1);
+	});
+});
+
+describe("the half-kneeling press", () => {
+	it("keeps the band in front of the front knee", () => {
+		const press = FIGURE_EXERCISES.find(({ name }) =>
+			name.startsWith("Half-Kneeling"),
+		);
+		const band = press?.equipment.find(({ kind }) => kind === "band");
+		if (press === undefined || band === undefined) throw new Error("no band");
+		const { joints } = solvePose(press, 0);
+		const placement = band.place(joints);
+		if (!("from" in placement)) throw new Error("the band is not stretched");
+		const { from } = placement;
+		const to = new Vector3(...placement.to);
+		const { knee } = joints.r;
+		const crossing = from.clone().lerp(to, (knee.x - from.x) / (to.x - from.x));
+		expect(crossing.z).toBeGreaterThan(knee.z);
 	});
 });

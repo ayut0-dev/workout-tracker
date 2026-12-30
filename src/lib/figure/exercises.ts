@@ -60,7 +60,8 @@ function getGripCenter({ l, r }: Joints): Vector3 {
 
 const OVERHAND: Vec3 = [-1, 0, 0];
 const PULLEY: Vec3 = [0, 2.12, 0.06];
-const BAND_ANCHOR: Vec3 = [-0.95, 0.12, 0.25];
+/** In front and to the dumbbell side, so the band clears the front knee. */
+const BAND_ANCHOR: Vec3 = [-0.8, 0.12, 0.95];
 
 const squat: FigureExercise = {
 	name: "Squat (Barbell)",
@@ -210,7 +211,7 @@ const halfKneelingPress: FigureExercise = {
 	workingArm: "r",
 	tempo: [1.0, 0.35, 1.8, 0.4],
 	moves: ["Press", "Lower"],
-	view: { yaw: -48, pitch: 8 },
+	view: { yaw: -80, pitch: 8 },
 	poseBody: () => ({ pelvis: [0, 0.515, 0] }),
 	// The dumbbell is on the front-foot side; a band pulls the other hand towards it.
 	placeLimbs(k, torso) {
@@ -222,8 +223,8 @@ const halfKneelingPress: FigureExercise = {
 		);
 		return {
 			l: {
-				hand: [0.1, 0.99, 0.3],
-				elbow: [1, -0.7, -0.2],
+				hand: [0.08, 1.02, 0.42],
+				elbow: [1, -0.8, 0],
 				thumb: [0, 1, 0.2],
 				foot: [0.1, 0.165, -0.39],
 				footTurn: { pitch: 68 },
@@ -231,7 +232,7 @@ const halfKneelingPress: FigureExercise = {
 			},
 			r: {
 				hand: [mix(-0.27, -0.19, k), mix(1.05, top, k), mix(0.09, 0, k)],
-				elbow: mixVectors([-0.45, -1, 0.35], [-0.9, -0.2, 0.7], k),
+				elbow: mixVectors([-0.45, -1, 0.35], [-0.15, -0.2, 1], k),
 				thumb: mixVectors([0.35, 0, -1], [1, 0, -0.35], k),
 				foot: [-0.12, 0.085, 0.45],
 				footTurn: { yaw: -4 },
