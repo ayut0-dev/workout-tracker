@@ -44,10 +44,9 @@ export function describeAnimationPlan(plan: AnimationImportPlan) {
 	};
 }
 
-/** Settings → Exercise animations: the included file or a picked JSON, preview, confirm. */
+/** Settings → Exercise animations: a picked JSON, preview, confirm. */
 export function AnimationImport() {
-	const { state, chooseFile, chooseBundled, confirm, reset } =
-		useAnimationImport();
+	const { state, chooseFile, confirm, reset } = useAnimationImport();
 
 	function pick(e: ChangeEvent<HTMLInputElement>) {
 		const file = e.target.files?.[0];
@@ -59,25 +58,20 @@ export function AnimationImport() {
 	return (
 		<div className="stack animation-import">
 			<p className="lead">
-				Import the included animations, or your own file, to show a pictogram
-				for each exercise. Empty muscles, instructions and other details are
-				filled in; what you wrote is kept.
+				The exercises that come with the app have a 3D figure. Import your own
+				animation file to show a pictogram for the others. Empty muscles,
+				instructions and other details are filled in; what you wrote is kept.
 			</p>
 			{state.step === "idle" && (
-				<>
-					<button type="button" className="primary" onClick={chooseBundled}>
-						Import included animations
-					</button>
-					<label className="secondary file-pick">
-						Import from a file
-						<input
-							type="file"
-							accept=".json,application/json"
-							className="visually-hidden"
-							onChange={pick}
-						/>
-					</label>
-				</>
+				<label className="secondary file-pick">
+					Import from a file
+					<input
+						type="file"
+						accept=".json,application/json"
+						className="visually-hidden"
+						onChange={pick}
+					/>
+				</label>
 			)}
 			{state.step === "busy" && (
 				<p className="lead" role="status">

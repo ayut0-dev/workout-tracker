@@ -43,8 +43,8 @@ export function StarterImport() {
 				<>
 					<p className="notice" role="status">
 						Added {formatQuantity(state.result.added, "exercise", "exercises")}.
-						Next, tap “Import included animations” under Exercise animations to
-						add the pictograms and fill in muscles and instructions.
+						Next, tap “Import included instructions” under Exercise instructions
+						to fill in how-to text and muscles.
 					</p>
 					<button type="button" className="secondary" onClick={reset}>
 						Done

@@ -44,6 +44,34 @@ describe("parseInstructionsFile", () => {
 		});
 	});
 
+	it("reads muscles and attributes, and reports bad ones with their path", () => {
+		const parsed = parseInstructionsFile(
+			buildFile([
+				{
+					exercise: "Side Plank",
+					instructions: "Hold.",
+					primaryMuscles: ["abs"],
+					category: "core",
+				},
+			]),
+		);
+		expect(parsed).toMatchObject({
+			entries: [
+				{
+					info: {
+						instructions: "Hold.",
+						primaryMuscles: ["abs"],
+						category: "core",
+					},
+				},
+			],
+		});
+		const errors = readErrors(
+			buildFile([{ exercise: "A", instructions: "B", equipment: "sofa" }]),
+		);
+		expect(errors[0]).toMatch(/^exercises\[0\]\.equipment:/);
+	});
+
 	it("rejects text that is not JSON", () => {
 		expect(readErrors("{")[0]).toMatch(/not valid JSON/);
 	});

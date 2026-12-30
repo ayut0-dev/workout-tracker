@@ -28,7 +28,10 @@ import type {
  * secondary leaves out the muscles in primary, set or just filled. Muscles
  * keep vocabulary order, and an empty list is stored as no field.
  */
-function buildFill(exercise: Exercise, info: AnimationInfo | undefined) {
+export function buildInfoFill(
+	exercise: Exercise,
+	info: AnimationInfo | undefined,
+) {
 	const changes: Partial<Exercise> = {};
 	const filled: (keyof AnimationInfo)[] = [];
 	if (!info) return { changes, filled };
@@ -99,7 +102,7 @@ async function readPlan(
 			plan.unmatched.push(entry.exercise);
 			continue;
 		}
-		const { changes, filled } = buildFill(exercise, entry.info);
+		const { changes, filled } = buildInfoFill(exercise, entry.info);
 		matched.push({ entry, exercise, changes });
 		plan.matched.push({
 			exerciseId: exercise.id,

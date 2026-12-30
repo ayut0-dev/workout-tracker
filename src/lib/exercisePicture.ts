@@ -1,43 +1,34 @@
 import type { ExerciseAnimation } from "../db/types";
-import { findExercisePhotos } from "./exercisePhotos";
 import { findFigureName } from "./figure/figureNames";
 
-/** A picture that needs no 3D: a stored pictogram or bundled photos. */
-export type FlatPicture =
-	| { kind: "animation"; animation: ExerciseAnimation }
-	| { kind: "photos"; paths: readonly string[] };
+/** A stored pictogram; needs no 3D. */
+export type AnimationPicture = {
+	kind: "animation";
+	animation: ExerciseAnimation;
+};
 
 export type ExercisePicture =
-	| FlatPicture
+	| AnimationPicture
 	| {
 			kind: "figure";
 			figureName: string;
 			/** Shown when the phone cannot draw the figure. */
-			fallback: FlatPicture | undefined;
+			fallback: AnimationPicture | undefined;
 	  };
 
 /**
- * What to draw for an exercise: its 3D figure (ADR-0030), else its stored
- * animation, else the bundled photos (ADR-0025). `animation` is `null` when it
- * has none and `undefined` while that is still unknown, so photos do not flash
- * up before an animation loads. A figure does not wait for it.
+ * What to draw for an exercise: its 3D figure (ADR-0030), else the animation
+ * the lifter imported for it. `animation` is `null` or `undefined` when it has
+ * none or that is still unknown; a figure does not wait for it.
  */
 export function findExercisePicture(
 	name: string,
 	animation: ExerciseAnimation | null | undefined,
 ): ExercisePicture | undefined {
-	const flat = findFlatPicture(name, animation);
+	const stored: AnimationPicture | undefined = animation
+		? { kind: "animation", animation }
+		: undefined;
 	const figureName = findFigureName(name);
-	if (figureName === undefined) return flat;
-	return { kind: "figure", figureName, fallback: flat };
-}
-
-function findFlatPicture(
-	name: string,
-	animation: ExerciseAnimation | null | undefined,
-): FlatPicture | undefined {
-	if (animation === undefined) return undefined;
-	if (animation !== null) return { kind: "animation", animation };
-	const paths = findExercisePhotos(name);
-	return paths && { kind: "photos", paths };
+	if (figureName === undefined) return stored;
+	return { kind: "figure", figureName, fallback: stored };
 }

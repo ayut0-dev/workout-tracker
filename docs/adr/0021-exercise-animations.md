@@ -1,6 +1,6 @@
 # 0021. Exercise animations: a pictogram per exercise, imported from a file
 
-- Status: accepted; superseded in part by ADR-0022 and ADR-0030
+- Status: accepted; superseded in part by ADR-0022, ADR-0030 and ADR-0031
 - Date: 2026-11-29
 
 > Superseded in part by [ADR-0022](0022-bundled-exercise-animations.md): the

@@ -12,10 +12,6 @@ const NONE = {
 	instructionsUrl: undefined,
 	picture: undefined,
 };
-const PHOTOS: ExercisePicture = {
-	kind: "photos",
-	paths: ["/photos/a-0.jpg", "/photos/a-1.jpg"],
-};
 const ANIMATION: ExercisePicture = {
 	kind: "animation",
 	animation: {
@@ -48,8 +44,8 @@ describe("InstructionsRow", () => {
 			{ instructions: "Lorem." },
 			{ instructionsUrl: "https://example.test" },
 			{ instructions: "Lorem.", instructionsUrl: "https://example.test" },
-			{ picture: PHOTOS },
-			{ instructions: "Lorem.", picture: PHOTOS },
+			{ picture: ANIMATION },
+			{ instructions: "Lorem.", picture: ANIMATION },
 		]) {
 			expect(InstructionsRow({ ...NONE, ...props })).not.toBeNull();
 		}
@@ -57,10 +53,10 @@ describe("InstructionsRow", () => {
 
 	it("starts closed, without drawing the picture", () => {
 		const html = renderToStaticMarkup(
-			createElement(InstructionsRow, { ...NONE, picture: PHOTOS }),
+			createElement(InstructionsRow, { ...NONE, picture: ANIMATION }),
 		);
 		expect(html).toContain('aria-expanded="false"');
-		expect(html).not.toContain("<img");
+		expect(html).not.toContain("<svg");
 	});
 });
 
@@ -84,15 +80,11 @@ describe("InstructionsPanel", () => {
 		);
 	}
 
-	it("draws the photos above the text when open", () => {
-		const html = renderPanel(true, PHOTOS);
-		expect(html).toContain('alt="Bench Press, start position"');
-		expect(html.indexOf("<img")).toBeLessThan(html.indexOf("Lorem."));
-	});
-
-	it("draws the animation when open and not when closed", () => {
+	it("draws the animation above the text when open and not when closed", () => {
 		vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
-		expect(renderPanel(true, ANIMATION)).toContain("Bench Press animation");
+		const html = renderPanel(true, ANIMATION);
+		expect(html).toContain("Bench Press animation");
+		expect(html.indexOf("<svg")).toBeLessThan(html.indexOf("Lorem."));
 		expect(renderPanel(false, ANIMATION)).not.toContain("<svg");
 	});
 

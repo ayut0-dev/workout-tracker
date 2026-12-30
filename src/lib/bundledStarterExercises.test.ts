@@ -1,18 +1,14 @@
 import { describe, expect, it } from "vitest";
 import block1 from "../../programs/block-1.json?raw";
-import { parseAnimationFile } from "../db/animationFormat";
 import { normalizeExerciseName } from "../db/index";
 import { parseProgram } from "../db/programFormat";
 import { parseStarterExercises } from "../db/starterExercises";
 import type { SetMeasure } from "../db/types";
-import { readBundledAnimations } from "./bundledAnimations";
 import { readBundledStarterExercises } from "./bundledStarterExercises";
 
 /**
- * Keeps the shipped starter list (ADR-0023) in step with the files it must
- * cover: every exercise of `programs/block-1.json`, with its measure,
- * and every exercise the bundled animation file names, so the included
- * animations match once the starters are added.
+ * Keeps the shipped starter list (ADR-0023) in step with the program it must
+ * cover: every exercise of `programs/block-1.json`, with its measure.
  */
 
 async function readStarterMeasures(): Promise<Map<string, SetMeasure>> {
@@ -48,18 +44,6 @@ describe("readBundledStarterExercises", () => {
 		for (const exercise of exercises) {
 			const key = normalizeExerciseName(exercise.name);
 			expect(measures.get(key), exercise.name).toBe(programMeasures.get(key));
-		}
-	});
-
-	it("holds every exercise of the bundled animation file", async () => {
-		const parsed = parseAnimationFile(await readBundledAnimations());
-		if (!parsed.ok) throw new Error(parsed.errors.join("\n"));
-		const measures = await readStarterMeasures();
-		for (const entry of parsed.entries) {
-			expect(
-				measures.has(normalizeExerciseName(entry.exercise)),
-				entry.exercise,
-			).toBe(true);
 		}
 	});
 });

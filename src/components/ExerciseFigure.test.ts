@@ -7,7 +7,7 @@ import { ExercisePictureView } from "./ExercisePictureView";
 const FIGURE: ExercisePicture = {
 	kind: "figure",
 	figureName: "Inverted Row",
-	fallback: { kind: "photos", paths: ["/a-0.jpg", "/a-1.jpg"] },
+	fallback: undefined,
 };
 
 function renderFigure(prefersReducedMotion: boolean) {
@@ -25,13 +25,12 @@ function renderFigure(prefersReducedMotion: boolean) {
 describe("ExerciseFigure", () => {
 	afterEach(() => vi.unstubAllGlobals());
 
-	it("shows the figure's controls, not the fallback, while it loads", () => {
+	it("shows the figure's controls while it loads", () => {
 		const html = renderFigure(false);
 		expect(html).toContain('aria-label="inverted row animation"');
 		expect(html).toContain("Loading");
 		for (const label of ["Pause", "0.5×", "Muscles", "Front", "Side", "Back"])
 			expect(html).toContain(label);
-		expect(html).not.toContain("<img");
 	});
 
 	it("starts paused when the phone asks for less motion", () => {

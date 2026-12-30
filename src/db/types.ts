@@ -492,7 +492,7 @@ export interface ExerciseAnimation {
 	layers?: "front";
 }
 
-/** What an animation file may state about the exercise besides the drawing. */
+/** What an animation or instructions file may state about an exercise. */
 export type AnimationInfo = ExerciseAttributes & ExerciseInstructions;
 
 /** One checked entry of an animation file. */
@@ -532,7 +532,7 @@ export interface AnimationImportResult {
 /** One checked entry of an instructions file. */
 export interface InstructionsEntry {
 	exercise: string;
-	info: ExerciseInstructions;
+	info: AnimationInfo;
 }
 
 export type InstructionsParseResult =
@@ -545,7 +545,7 @@ export interface InstructionsImportMatch {
 	exerciseName: string;
 	archived: boolean;
 	/** Empty when the exercise keeps what it already has. */
-	filledFields: (keyof ExerciseInstructions)[];
+	filledFields: (keyof AnimationInfo)[];
 }
 
 /** What importing an instructions file would do. */

@@ -1,6 +1,6 @@
 # 0024. Bundled exercise instructions: a file of their own
 
-- Status: accepted
+- Status: accepted; superseded in part by ADR-0031
 - Date: 2026-12-08
 - Supersedes in part: ADR-0022 ("the app ships one animation file") and
   ADR-0020 ("the app ships none")

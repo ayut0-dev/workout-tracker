@@ -1,36 +1,21 @@
+import { buildInfoFill } from "./animationImport";
 import { db, normalizeExerciseName, type WorkoutDB } from "./index";
 import type {
 	Exercise,
-	ExerciseInstructions,
 	InstructionsEntry,
 	InstructionsImportPlan,
 	InstructionsImportResult,
 } from "./types";
 
 /**
- * Importing a checked instructions file (ADR-0024). It fills the text and
- * link an exercise leaves empty. It never overwrites a set field and never
- * creates or deletes an exercise. Two steps like the animation import: a plan
- * the preview shows, then one transaction that plans again and writes.
+ * Importing a checked instructions file (ADR-0024). It fills the text, link,
+ * muscles and attributes an exercise leaves empty. It never overwrites a set
+ * field and never creates or deletes an exercise. Two steps like the animation
+ * import: a plan the preview shows, then one transaction that plans again and
+ * writes.
  */
 
-const FIELDS = ["instructions", "instructionsUrl"] as const;
-
 type Matched = { id: string; changes: Partial<Exercise> };
-
-/** The fields `info` fills on `exercise`: those empty there and given. */
-function buildFill(exercise: Exercise, info: ExerciseInstructions) {
-	const changes: ExerciseInstructions = {};
-	const filled: (keyof ExerciseInstructions)[] = [];
-	for (const field of FIELDS) {
-		const value = info[field];
-		if (exercise[field] === undefined && value !== undefined) {
-			changes[field] = value;
-			filled.push(field);
-		}
-	}
-	return { changes, filled };
-}
 
 /** Reads what the file does to the stored records; writes nothing. */
 async function readPlan(
@@ -48,7 +33,7 @@ async function readPlan(
 			plan.unmatched.push(entry.exercise);
 			continue;
 		}
-		const { changes, filled } = buildFill(exercise, entry.info);
+		const { changes, filled } = buildInfoFill(exercise, entry.info);
 		if (filled.length > 0) matched.push({ id: exercise.id, changes });
 		plan.matched.push({
 			exerciseId: exercise.id,

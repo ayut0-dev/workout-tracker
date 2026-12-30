@@ -13,8 +13,6 @@ const animation: ExerciseAnimation = {
 	frames: [],
 	props: [],
 };
-/** Every exercise with bundled photos has a figure, so its photos are only a fallback. */
-const NAME_WITH_PHOTOS = "Deadlift (Barbell)";
 const OWN_EXERCISE = "My Garage Row";
 
 describe("findExercisePicture", () => {
@@ -33,29 +31,16 @@ describe("findExercisePicture", () => {
 		expect(findExercisePicture(OWN_EXERCISE, undefined)).toBeUndefined();
 	});
 
-	it("falls back to the stored animation even when there are photos", () => {
-		expect(findExercisePicture(NAME_WITH_PHOTOS, animation)).toEqual({
-			kind: "figure",
-			figureName: NAME_WITH_PHOTOS,
-			fallback: { kind: "animation", animation },
-		});
-	});
-
-	it("shows the 3D figure first, keeping the flat picture as fallback", () => {
-		expect(findExercisePicture("squat  (barbell)", null)).toEqual({
+	it("shows the 3D figure first, by name, with the stored animation as fallback", () => {
+		expect(findExercisePicture("squat  (barbell)", animation)).toEqual({
 			kind: "figure",
 			figureName: "Squat (Barbell)",
-			fallback: {
-				kind: "photos",
-				paths: [
-					"/exercise-photos/Barbell_Squat/0.jpg",
-					"/exercise-photos/Barbell_Squat/1.jpg",
-				],
-			},
+			fallback: { kind: "animation", animation },
 		});
-		expect(findExercisePicture("Inverted Row", animation)).toMatchObject({
+		expect(findExercisePicture("Squat (Barbell)", null)).toEqual({
 			kind: "figure",
-			fallback: { kind: "animation" },
+			figureName: "Squat (Barbell)",
+			fallback: undefined,
 		});
 	});
 

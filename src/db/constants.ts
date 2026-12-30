@@ -313,12 +313,6 @@ export const INSTRUCTIONS_FILE_KEYS = [
 	"exercises",
 ] as const;
 
-export const INSTRUCTIONS_ENTRY_KEYS = [
-	"exercise",
-	"instructions",
-	"instructionsUrl",
-] as const;
-
 export const INSTRUCTIONS_LIMITS = {
 	maxExercises: 500,
 	maxNameLength: 100,

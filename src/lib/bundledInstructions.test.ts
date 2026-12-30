@@ -1,15 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseAnimationFile } from "../db/animationFormat";
-import { normalizeExerciseName } from "../db/index";
 import { parseInstructionsFile } from "../db/instructionsFormat";
-import { parseStarterExercises } from "../db/starterExercises";
-import { readBundledAnimations } from "./bundledAnimations";
 import { readBundledInstructions } from "./bundledInstructions";
-import { readBundledStarterExercises } from "./bundledStarterExercises";
-import { findExercisePhotos } from "./exercisePhotos";
-
-/** Any steady activity, so there is no one movement to show. */
-const NO_PICTURE_OR_LINK = ["Easy Cardio"];
 
 async function readShippedEntries() {
 	const parsed = parseInstructionsFile(await readBundledInstructions());
@@ -18,30 +9,20 @@ async function readShippedEntries() {
 }
 
 describe("readBundledInstructions", () => {
-	it("returns a valid file with the 58 shipped exercises", async () => {
-		expect(await readShippedEntries()).toHaveLength(58);
+	it("returns a valid file with the 72 shipped exercises", async () => {
+		expect(await readShippedEntries()).toHaveLength(72);
 	});
 
-	it("links a video for exactly the starter exercises with no animation or photos", async () => {
-		const animations = parseAnimationFile(await readBundledAnimations());
-		if (!animations.ok) throw new Error(animations.errors.join("\n"));
-		const animated = new Set(
-			animations.entries.map((entry) => normalizeExerciseName(entry.exercise)),
+	it("keeps the muscles and attributes that came with the old animation file", async () => {
+		const withMuscles = (await readShippedEntries()).filter(
+			(entry) => entry.info.primaryMuscles !== undefined,
 		);
-		const withoutPicture = parseStarterExercises(
-			await readBundledStarterExercises(),
-		)
-			.map((exercise) => exercise.name)
-			.filter(
-				(name) =>
-					!animated.has(normalizeExerciseName(name)) &&
-					findExercisePhotos(name) === undefined &&
-					!NO_PICTURE_OR_LINK.includes(name),
-			);
-		const linked = (await readShippedEntries())
-			.filter((entry) => entry.info.instructionsUrl !== undefined)
-			.map((entry) => entry.exercise);
-		expect(linked.sort()).toEqual(withoutPicture.sort());
+		expect(withMuscles).toHaveLength(14);
+		for (const { info } of withMuscles)
+			expect(info).toMatchObject({
+				category: expect.any(String),
+				equipment: expect.any(String),
+			});
 	});
 
 	it("links each exercise to its own YouTube video", async () => {
