@@ -21,7 +21,7 @@ type InstructionsRowProps = PictureProps & {
 
 /**
  * How an exercise is performed (ADR-0020), under its name while logging: its
- * animation or photos, then its instructions. Always collapsed when the card
+ * 3D figure, animation or photos, then its instructions. Always collapsed when the card
  * appears, one tap opens or closes it. The text is plain text with its line
  * breaks kept; the link shows its host and opens in a new tab, and is left
  * out unless it is a safe http(s) link. A YouTube link can also be played in
