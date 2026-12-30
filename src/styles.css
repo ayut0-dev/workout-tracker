@@ -1280,6 +1280,83 @@ fieldset {
 	display: grid;
 }
 
+/* ---- Finished workout pop-up ---- */
+
+/* The exercises scroll; the totals and Done stay in view. */
+.finished[open] {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	width: min(calc(100% - 32px), 448px);
+	max-height: calc(
+		100dvh -
+		32px -
+		env(safe-area-inset-top) -
+		env(safe-area-inset-bottom)
+	);
+	padding: 20px 16px 16px;
+	background: var(--surface);
+	color: var(--fg);
+	border: 1px solid var(--line);
+	border-radius: 16px;
+}
+
+.finished::backdrop {
+	background: rgb(0 0 0 / 0.5);
+}
+
+.finished-title {
+	margin: 0;
+	font-size: 22px;
+	line-height: 1.2;
+	overflow-wrap: anywhere;
+}
+
+.finished-stats {
+	margin: 0;
+}
+
+.finished-exercises {
+	flex: 0 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.finished-exercises > li {
+	padding: 10px 0;
+	border-top: 1px solid var(--line);
+}
+
+.finished-exercise-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 12px;
+	overflow-wrap: anywhere;
+}
+
+.finished-count {
+	flex: none;
+	font-size: 14px;
+	color: var(--muted);
+}
+
+.finished-sets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 14px;
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+}
+
 /* ---- Backup (#37) ---- */
 
 .backup-status {
