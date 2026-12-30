@@ -1,21 +1,23 @@
 import { Line3, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import starter from "../../assets/starter-exercises.json";
-import { FIGURE_EXERCISES } from "./exercises";
-import { FIGURE_NAMES, findFigureName } from "./figureNames";
-import { getRepMoment, getRepSeconds } from "./rep";
+import starter from "../../../assets/starter-exercises.json";
+import { FIGURE_NAMES, findFigureName } from "../figureNames";
+import { getRepMoment, getRepSeconds } from "../rep";
+import type { Vec3 } from "../skeleton";
 import {
 	type FigureExercise,
 	type Joints,
 	type LimbJoints,
 	solvePose,
-} from "./solve";
+} from "../solve";
+import { FIGURE_EXERCISES } from "./index";
 
 const FRAME = 1 / 60;
 const TOLERANCE_M = 0.003;
 /** The ball of the foot sits 3 cm up in a flat shoe. */
 const LOWEST_JOINT_M = 0.02;
-const FASTEST_M_PER_S = 3;
+/** A fast arm swing in a jump; a skipped frame would be far quicker. */
+const FASTEST_M_PER_S = 7;
 
 function listPoints({ core, l, r }: Joints): Vector3[] {
 	const listLimb = ({ thumb: _direction, ...points }: LimbJoints) =>
@@ -26,6 +28,10 @@ function listPoints({ core, l, r }: Joints): Vector3[] {
 /** Room a band or cable needs around the middle of a leg, the trunk or the head. */
 const LINE_CLEARANCE_M = 0.09;
 const LINE_SAMPLES = 40;
+
+function getEnd(to: Vec3 | Vector3): Vector3 {
+	return to instanceof Vector3 ? to : new Vector3(...to);
+}
 
 /** The closest a band or cable comes to the legs, trunk and head. */
 function measureLineClearance(exercise: FigureExercise, joints: Joints) {
@@ -39,10 +45,11 @@ function measureLineClearance(exercise: FigureExercise, joints: Joints) {
 		]),
 	];
 	let closest = Number.POSITIVE_INFINITY;
-	for (const { place } of exercise.equipment) {
-		const placement = place(joints);
+	for (const { kind, place } of exercise.equipment) {
+		if (kind !== "band" && kind !== "cable") continue;
+		const placement = place(joints, 0);
 		if (!("from" in placement)) continue;
-		const line = new Line3(placement.from, new Vector3(...placement.to));
+		const line = new Line3(placement.from, getEnd(placement.to));
 		for (let i = 0; i <= LINE_SAMPLES; i++) {
 			const point = line.at(i / LINE_SAMPLES, new Vector3());
 			for (const part of parts) {
@@ -66,14 +73,14 @@ describe("FIGURE_NAMES", () => {
 		expect(FIGURE_EXERCISES.map(({ name }) => name)).toEqual(FIGURE_NAMES);
 	});
 
-	it("uses the starter exercises' names, so a new library matches", () => {
+	it("covers every starter exercise by its exact name", () => {
 		const starterNames = starter.exercises.map(({ name }) => name);
-		for (const name of FIGURE_NAMES) expect(starterNames).toContain(name);
+		expect([...FIGURE_NAMES].sort()).toEqual([...starterNames].sort());
 	});
 
 	it("matches ignoring case and spacing", () => {
 		expect(findFigureName("  inverted   ROW ")).toBe("Inverted Row");
-		expect(findFigureName("Wall Slide")).toBeUndefined();
+		expect(findFigureName("Handstand")).toBeUndefined();
 	});
 });
 
@@ -149,10 +156,10 @@ describe("the half-kneeling press", () => {
 		const band = press?.equipment.find(({ kind }) => kind === "band");
 		if (press === undefined || band === undefined) throw new Error("no band");
 		const { joints } = solvePose(press, 0);
-		const placement = band.place(joints);
+		const placement = band.place(joints, 0);
 		if (!("from" in placement)) throw new Error("the band is not stretched");
 		const { from } = placement;
-		const to = new Vector3(...placement.to);
+		const to = getEnd(placement.to);
 		const { knee } = joints.r;
 		const crossing = from.clone().lerp(to, (knee.x - from.x) / (to.x - from.x));
 		expect(crossing.z).toBeGreaterThan(knee.z);
