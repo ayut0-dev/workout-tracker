@@ -41,6 +41,8 @@ const MAX_PITCH = 80;
 const DEGREES_PER_PIXEL = 0.5;
 /** Seconds for a camera turn to cover most of its way. */
 const TURN_TIME = 0.12;
+/** Moments of the rep looked at to frame it. */
+const OUTLINE_STEPS = 12;
 /** Just above the soles, so shadows meet the shoes. */
 const FLOOR_HEIGHT = 0.007;
 
@@ -124,9 +126,9 @@ export class FigureStage {
 
 		this.figure = new FigureMesh(body);
 		this.figure.setMuscles(exercise);
-		this.equipment = exercise.equipment.map(({ kind, length, place }) => ({
-			group: this.shop.build(kind, length),
-			place,
+		this.equipment = exercise.equipment.map((item) => ({
+			group: this.shop.build(item),
+			place: item.place,
 		}));
 		this.scene.add(
 			this.sky,
@@ -192,7 +194,7 @@ export class FigureStage {
 		const { k } = getRepMoment(this.exercise, seconds);
 		const { bones, joints } = solvePose(this.exercise, k);
 		this.figure.setPose(bones);
-		this.placeAll(joints);
+		this.placeAll(joints, k);
 		const isTurning = this.moveCamera(deltaSeconds);
 		this.renderer.render(this.scene, this.camera);
 		return isTurning;
@@ -210,9 +212,9 @@ export class FigureStage {
 		this.renderer.forceContextLoss();
 	}
 
-	private placeAll(joints: Joints) {
+	private placeAll(joints: Joints, k: number) {
 		for (const { group, place } of this.equipment)
-			placeEquipment(group, place(joints));
+			placeEquipment(group, place(joints, k));
 	}
 
 	private measureOutline(): Vector3[] {
@@ -224,7 +226,9 @@ export class FigureStage {
 		};
 		const limb = new Vector3(0.16, 0.1, 0.16);
 		const head = new Vector3(0.16, 0.42, 0.16);
-		for (const k of this.exercise.sway ? [-1, 0, 1] : [0, 0.5, 1]) {
+		const start = this.exercise.sway ? -1 : 0;
+		for (let step = 0; step <= OUTLINE_STEPS; step++) {
+			const k = start + ((1 - start) * step) / OUTLINE_STEPS;
 			const { joints } = solvePose(this.exercise, k);
 			addCorners(new Box3().setFromCenterAndSize(joints.core.head, head));
 			for (const { hand, elbow, hip, knee, ankle, ball } of [
@@ -233,7 +237,7 @@ export class FigureStage {
 			])
 				for (const joint of [hand, elbow, hip, knee, ankle, ball])
 					addCorners(new Box3().setFromCenterAndSize(joint, limb));
-			this.placeAll(joints);
+			this.placeAll(joints, k);
 			for (const { group } of this.equipment)
 				addCorners(new Box3().setFromObject(group));
 		}

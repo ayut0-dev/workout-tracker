@@ -58,7 +58,11 @@ export interface LimbPose {
 	/** The ankle. */
 	foot: Vec3;
 	/** Degrees: pitch + points the toes down, yaw + turns them to the left. */
-	footTurn?: { pitch?: number; yaw?: number };
+	footTurn?: Turn;
+	/** Instead of footTurn: the foot follows the shin, toes pointed this many degrees. */
+	ankleBend?: number;
+	/** Metres the shoulder slides forwards out of the chest. */
+	shoulderReach?: number;
 	/** Direction the knee points. */
 	knee: Vec3;
 }
@@ -91,29 +95,56 @@ export interface Joints {
 }
 
 export type EquipmentKind =
+	| "adjustableBench"
 	| "anchor"
 	| "band"
 	| "bar"
 	| "barbell"
 	| "bench"
+	| "bike"
+	| "block"
+	| "box"
 	| "cable"
+	| "cableTower"
+	| "doorway"
+	| "dowel"
 	| "dumbbell"
+	| "flyMachine"
+	| "footPlate"
+	| "hangingKettlebell"
 	| "kettlebell"
+	| "kneePad"
+	| "legCurlSeat"
+	| "legPressSeat"
+	| "lever"
 	| "mat"
+	| "padRoller"
+	| "pedal"
+	| "plate"
+	| "pole"
 	| "posts"
+	| "preacherSeat"
 	| "pulldownBar"
 	| "pulldownSeat"
-	| "roller";
+	| "roller"
+	| "rope"
+	| "rowSeat"
+	| "stripes"
+	| "wall";
 
 /** Where a piece of equipment is: at a point, along an axis, or stretched between two points. */
 export type Placement =
 	| { at: Vector3 | Vec3; axis?: Vector3 }
-	| { from: Vector3; to: Vec3 };
+	| { from: Vector3; to: Vec3 | Vector3 };
 
 export interface Equipment {
 	kind: EquipmentKind;
+	/** Metres; the height of standing things, the thickness of a knee pad. */
 	length?: number;
-	place: (joints: Joints) => Placement;
+	/** Degrees the backrest is raised. */
+	angle?: number;
+	/** `k` is the moment in the rep, for things that move on their own. */
+	place: (joints: Joints, k: number) => Placement;
 }
 
 export interface FigureExercise extends RepTiming {
@@ -122,6 +153,8 @@ export interface FigureExercise extends RepTiming {
 	secondary: readonly MuscleGroup[];
 	/** Set when one arm does the work, so the resting arm is not highlighted. */
 	workingArm?: Side;
+	/** The same for one leg. */
+	workingLeg?: Side;
 	/** What the two moves of the rep are called. */
 	moves: readonly [string, string];
 	/** Best camera angle, degrees. Yaw 0 faces the figure at rest. */
@@ -304,21 +337,24 @@ function buildTrunk(body: BodyPose): Record<CoreBone, BonePose> {
 	return { pelvis, spine, chest, neck, head };
 }
 
-function mirrorVector([x, y, z]: Vec3): Vec3 {
+export function mirrorVector([x, y, z]: Vec3): Vec3 {
 	return [-x, y, z];
 }
 
-function mirrorLimb(limb: LimbPose): LimbPose {
+function mirrorTurn(turn: Turn = {}): Turn {
+	const { pitch = 0, yaw = 0, roll = 0, twist = 0 } = turn;
+	return { pitch, yaw: -yaw, roll: -roll, twist: -twist };
+}
+
+export function mirrorLimb(limb: LimbPose): LimbPose {
 	return {
+		...limb,
 		hand: mirrorVector(limb.hand),
 		elbow: mirrorVector(limb.elbow),
 		thumb: mirrorVector(limb.thumb),
 		foot: mirrorVector(limb.foot),
 		knee: mirrorVector(limb.knee),
-		footTurn: {
-			pitch: limb.footTurn?.pitch ?? 0,
-			yaw: -(limb.footTurn?.yaw ?? 0),
-		},
+		footTurn: mirrorTurn(limb.footTurn),
 	};
 }
 
@@ -342,7 +378,11 @@ function solveSide(
 	const shoulder = torso.shoulder[side]
 		.clone()
 		.addScaledVector(chestUp, SHOULDER_LIFT * lift)
-		.addScaledVector(inwards, SHOULDER_TUCK * lift);
+		.addScaledVector(inwards, SHOULDER_TUCK * lift)
+		.addScaledVector(
+			buildVector(torso.getChestDirection([0, 0, 1])),
+			limb.shoulderReach ?? 0,
+		);
 	const arm = solveReach(shoulder, hand, ARM, buildVector(limb.elbow), "elbow");
 	const upperArm = buildSegmentFrame(arm.upper, arm.hinge);
 	const foreArm = buildSegmentFrame(arm.lower, arm.hinge);
@@ -354,7 +394,6 @@ function solveSide(
 		.addScaledVector(arm.lower, LIMB_LENGTHS.foreArm);
 
 	const hip = torso.hip[side];
-	const { pitch = 0, yaw = 0 } = limb.footTurn ?? {};
 	const leg = solveReach(
 		hip,
 		buildVector(limb.foot),
@@ -364,12 +403,17 @@ function solveSide(
 	);
 	const thigh = buildSegmentFrame(leg.upper, leg.hinge);
 	const shin = buildSegmentFrame(leg.lower, leg.hinge);
-	const foot = buildTurn({ pitch, yaw });
+	const { pitch = 0, yaw = 0 } = limb.footTurn ?? {};
+	const foot =
+		limb.ankleBend === undefined
+			? buildTurn(limb.footTurn)
+			: shin.clone().multiply(buildTurn({ pitch: limb.ankleBend }));
 	const ball = buildSidePoint(side, REST_JOINTS.ball)
 		.sub(buildSidePoint(side, REST_JOINTS.ankle))
 		.applyQuaternion(foot)
 		.add(leg.end);
-	const isOnToes = pitch > 0 && pitch < MAX_PLANTED_PITCH;
+	const isOnToes =
+		limb.ankleBend === undefined && pitch > 0 && pitch < MAX_PLANTED_PITCH;
 
 	const bones: Record<SideBone, BonePose> = {
 		shoulderMid: {

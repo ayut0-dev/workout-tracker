@@ -7,6 +7,8 @@ export interface RepTiming {
 	tempo: Tempo;
 	/** Swings between two ends (-1 and 1) instead of start and end (0 and 1). */
 	sway?: boolean;
+	/** Runs evenly from 0 to 1 and starts over, for steps, circles and jumps. */
+	cycle?: boolean;
 }
 
 export interface RepMoment {
@@ -29,6 +31,7 @@ export function getRepMoment(timing: RepTiming, seconds: number): RepMoment {
 	const [out, hold, back] = timing.tempo;
 	const total = getRepSeconds(timing);
 	const t = ((seconds % total) + total) % total;
+	if (timing.cycle) return { k: t / total, phase: t < total / 2 ? 0 : 1 };
 	let progress = 0;
 	if (t < out) progress = easeInOut(t / out);
 	else if (t < out + hold) progress = 1;

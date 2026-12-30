@@ -17,13 +17,24 @@ import { FIGURE_MUSCLES } from "./skeleton";
 import { type BonePose, buildRestBones, type FigureExercise } from "./solve";
 
 const ONE = new Vector3(1, 1, 1);
-const ARM_MUSCLES: ReadonlySet<MuscleGroup> = new Set([
+/** Muscles that work on one side only when one arm does. */
+const ARM_SIDE_MUSCLES: ReadonlySet<MuscleGroup> = new Set([
+	"chest",
+	"lats",
 	"front-delts",
 	"side-delts",
 	"rear-delts",
 	"biceps",
 	"triceps",
 	"forearms",
+]);
+
+const LEG_SIDE_MUSCLES: ReadonlySet<MuscleGroup> = new Set([
+	"glutes",
+	"quads",
+	"hamstrings",
+	"adductors",
+	"calves",
 ]);
 
 const VERTEX_HEAD = `#include <common>
@@ -130,17 +141,18 @@ export class FigureMesh {
 		this.uniforms.showMuscles.value = shown ? 1 : 0;
 	}
 
-	setMuscles({ primary, secondary, workingArm }: FigureExercise) {
+	setMuscles({ primary, secondary, workingArm, workingLeg }: FigureExercise) {
 		const { muscles, positions } = this.body;
 		const getAmount = (vertex: number, wanted: readonly MuscleGroup[]) => {
-			const isLeft = (positions[vertex * 3] ?? 0) > 0;
-			const isRestingSide =
-				workingArm !== undefined && isLeft !== (workingArm === "l");
+			const side = (positions[vertex * 3] ?? 0) > 0 ? "l" : "r";
+			const isArmResting = workingArm !== undefined && side !== workingArm;
+			const isLegResting = workingLeg !== undefined && side !== workingLeg;
 			let most = 0;
 			for (const slot of [0, 2]) {
 				const muscle = FIGURE_MUSCLES[muscles[vertex * 4 + slot] ?? 0];
 				if (muscle === undefined || !wanted.includes(muscle)) continue;
-				if (isRestingSide && ARM_MUSCLES.has(muscle)) continue;
+				if (isArmResting && ARM_SIDE_MUSCLES.has(muscle)) continue;
+				if (isLegResting && LEG_SIDE_MUSCLES.has(muscle)) continue;
 				most = Math.max(most, (muscles[vertex * 4 + slot + 1] ?? 0) / 255);
 			}
 			return most;

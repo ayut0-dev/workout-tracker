@@ -9,6 +9,7 @@ export interface FigurePalette {
 	iron: string;
 	pad: string;
 	foam: string;
+	wall: string;
 	sky: string;
 	ground: string;
 	shadow: number;
@@ -24,6 +25,7 @@ export const LIGHT_PALETTE: FigurePalette = {
 	iron: "#39414d",
 	pad: "#5b6573",
 	foam: "#3f7fd6",
+	wall: "#c9ced6",
 	sky: "#ffffff",
 	ground: "#b9bec8",
 	shadow: 0.2,
@@ -39,6 +41,7 @@ export const DARK_PALETTE: FigurePalette = {
 	iron: "#66727f",
 	pad: "#3f4c5b",
 	foam: "#5f8df0",
+	wall: "#4a5563",
 	sky: "#dfe8f5",
 	ground: "#5c6675",
 	shadow: 0.5,

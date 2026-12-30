@@ -21,12 +21,12 @@ better model for all of them, and approved a prototype of a 3D figure.
 - **The body is our own.** `scripts/build-figure-body.mjs` sculpts it from
   simple solids and writes `src/assets/figure-body.bin` (about 190 KB). No
   outside model, so there is no licence to track.
-- **An exercise is a few lines of code** (`src/lib/figure/exercises.ts`): where
+- **An exercise is a few lines of code** (`src/lib/figure/exercises/`): where
   the hips, hands and feet are during the rep. Inverse kinematics finds the
   rest, so planted feet and gripping hands cannot slide.
 - **Poses are written by hand** from the shipped instructions. This reverses
   the rule that joint positions are always measured from video. In exchange,
-  the owner checks each exercise's form before it ships, and tests check every
+  the owner checks each exercise's form, and tests check every
   frame of every rep: targets within reach, nothing under the floor, no jumps.
 - **Order: figure, then stored animation, then photos.** Found by
   `normalizeExerciseName` of the current name, like photos. The figure's
@@ -41,9 +41,9 @@ better model for all of them, and approved a prototype of a 3D figure.
 
 ## Consequences
 
-- Starts with 7 exercises. The rest follow in batches; until then they keep
-  their pictogram or photos. Once all are covered, the photos and the bundled
-  pictograms can go (a later decision, since stored animations are user data).
+- All 72 starter exercises have a figure. The photos and pictograms remain as
+  the fallback; whether the bundled ones can go is a later decision.
+- Steps, circles and jumps loop (`cycle`). A one-sided exercise shows one side.
 - A renamed exercise loses its figure, as with photos.
 - An animation the lifter imported is hidden where a figure exists.
 - three.js is a new runtime dependency.

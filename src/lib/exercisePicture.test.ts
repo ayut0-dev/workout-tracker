@@ -13,32 +13,32 @@ const animation: ExerciseAnimation = {
 	frames: [],
 	props: [],
 };
+/** Every exercise with bundled photos has a figure, so its photos are only a fallback. */
 const NAME_WITH_PHOTOS = "Deadlift (Barbell)";
+const OWN_EXERCISE = "My Garage Row";
 
 describe("findExercisePicture", () => {
-	it("shows the stored animation even when there are photos", () => {
-		expect(findExercisePicture(NAME_WITH_PHOTOS, animation)).toEqual({
+	it("shows the stored animation of an exercise without a figure", () => {
+		expect(findExercisePicture(OWN_EXERCISE, animation)).toEqual({
 			kind: "animation",
 			animation,
 		});
 	});
 
-	it("shows the photos when there is no animation", () => {
-		expect(findExercisePicture(NAME_WITH_PHOTOS, null)).toEqual({
-			kind: "photos",
-			paths: [
-				"/exercise-photos/Barbell_Deadlift/0.jpg",
-				"/exercise-photos/Barbell_Deadlift/1.jpg",
-			],
-		});
-	});
-
-	it("shows nothing when there is neither", () => {
-		expect(findExercisePicture("Wall Slide", null)).toBeUndefined();
+	it("shows nothing when there is no picture at all", () => {
+		expect(findExercisePicture(OWN_EXERCISE, null)).toBeUndefined();
 	});
 
 	it("shows nothing while the animation is still loading", () => {
-		expect(findExercisePicture(NAME_WITH_PHOTOS, undefined)).toBeUndefined();
+		expect(findExercisePicture(OWN_EXERCISE, undefined)).toBeUndefined();
+	});
+
+	it("falls back to the stored animation even when there are photos", () => {
+		expect(findExercisePicture(NAME_WITH_PHOTOS, animation)).toEqual({
+			kind: "figure",
+			figureName: NAME_WITH_PHOTOS,
+			fallback: { kind: "animation", animation },
+		});
 	});
 
 	it("shows the 3D figure first, keeping the flat picture as fallback", () => {
