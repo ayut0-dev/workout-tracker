@@ -260,8 +260,7 @@ Each gets how-to text and its own video link, the same way as #155.
 
 The first nine videos are from 体幹ケア, the channel of the pole's maker (LPN).
 Its playlist has no breathing video, so that one is from Izmic Be STUDIO. All
-are in Japanese. Titles and channels were read from YouTube's playlist feeds;
-the videos themselves have not been watched.
+are in Japanese. Titles and channels were read from YouTube's playlist feeds.
 
 ## Changes
 
@@ -275,7 +274,8 @@ the videos themselves have not been watched.
 No schema, import or UI change. On the phone: Settings → add the starter
 exercises, then import the included instructions.
 
-- [ ] Owner checks the videos and the wording before merge (ADR-0024).
+- [x] Owner checks the videos and the wording before merge (ADR-0024)
+  (2026-12-30).
 
 ## No ready-made routine
 
