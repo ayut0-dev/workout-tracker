@@ -228,3 +228,60 @@ loads inline with the right video and stays loaded while a set is logged and
 the rest timer starts; closing the row removes it. The video stream itself was
 blocked by the sandbox's network, so playback is not confirmed. YouTube reports
 all 16 bundled videos as playable when embedded.
+
+---
+
+# Stretch pole exercises with a video each
+
+Status: ten exercises approved by the owner 2026-12-29.
+
+## Problem
+
+The library has no stretch pole exercises, so the lifter cannot log the
+routine or look up how a movement is done.
+
+## Proposal
+
+Ship ten exercises: the "Basic Seven" routine and its three warm-up movements.
+Each gets how-to text and its own video link, the same way as #155.
+
+| Exercise | Japanese name | Measure | Video |
+| --- | --- | --- | --- |
+| Stretch Pole Chest Stretch | 胸開き運動 | seconds | `pBsUXbeNfXg` |
+| Stretch Pole Butterfly Stretch | 膝開き運動 | seconds | `WxTN5D-eUDQ` |
+| Stretch Pole Diagonal Stretch | 手足の対角運動 | seconds | `mAKXmLJzET8` |
+| Stretch Pole Floor Scrub | 床磨き運動 | reps | `LGEARmv7JQk` |
+| Stretch Pole Scapula Reach | 肩甲骨の運動 | reps | `DAUrRmEp1I4` |
+| Stretch Pole Arm Flap | 鳥の羽ばたき運動 | reps | `oOY90cunhig` |
+| Stretch Pole Foot Wiper | バイバイ運動 | reps | `fnPQpuBHoS4` |
+| Stretch Pole Knee Shake | 膝緩め運動 | reps | `OvjDo2JMiWQ` |
+| Stretch Pole Small Sway | 小さなゆらぎ運動 | seconds | `O3_bg4HbIHc` |
+| Stretch Pole Breathing | 呼吸運動 | seconds | `2NCoVKP6EaM` |
+
+The first nine videos are from 体幹ケア, the channel of the pole's maker (LPN).
+Its playlist has no breathing video, so that one is from Izmic Be STUDIO. All
+are in Japanese. Titles and channels were read from YouTube's playlist feeds.
+
+## Changes
+
+- [x] `src/assets/starter-exercises.json`: add the ten (62 → 72).
+- [x] `src/assets/exercise-instructions.json`: add the ten (48 → 58), with text
+  and link.
+- [x] Tests: update both counts, and let the instructions file cover every
+  starter exercise without an animation instead of exactly block 1.
+- [x] ADR-0023 and ADR-0024: record that the lists now go beyond block 1.
+
+No schema, import or UI change. On the phone: Settings → add the starter
+exercises, then import the included instructions.
+
+- [x] Owner checks the videos and the wording before merge (ADR-0024)
+  (2026-12-30).
+
+## No ready-made routine
+
+The owner uses these as a warm-up, so no `programs/stretch-pole.json` ships;
+the lifter adds the exercises to a workout or template.
+
+Review: lint, typecheck, build and test pass (1056 passed, 2 skipped). In the
+built app at 390px, the two Settings imports add all ten, and the workout card
+shows the text and the video link.
