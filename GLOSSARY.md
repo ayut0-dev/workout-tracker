@@ -28,10 +28,10 @@ is left as it is.
 **Instructions** — How an exercise is performed, written by the lifter: an
 optional text and an optional web link. One per exercise, shared by every
 workout and template that uses it, and readable while logging, below the
-exercise's figure, animation or photos. A YouTube link can be played there, streamed
+exercise's figure or animation. A YouTube link can be played there, streamed
 and never saved (ADR-0028). The lifter may
-also import them from the included instructions file or an animation file (the
-included one or their own), which fills only empty fields and never overwrites
+also import them from the included instructions file or their own animation
+file, which fills only empty fields and never overwrites
 what they wrote. Not to be confused
 with **notes**, which belong to one workout (or plan) and say what to do or
 what happened that time.
@@ -39,14 +39,13 @@ what happened that time.
 **Animation** — A looping pictogram of an exercise: a stick figure moving
 through pose frames, with props such as a bar or bench. One per exercise, kept
 apart from the exercise record, imported from an animation file made outside
-the app (the one the app includes, or the lifter's own), and replaced when a
-file is imported again. It goes with the
+the app, and replaced when a file is imported again. It goes with the
 exercise: deleted when the exercise is deleted, kept when it is archived, and
 carried in backups. The app draws it as given and never corrects it.
 
 **Figure** — The 3D body that performs an exercise, with its working muscles
 coloured. It ships with the app, is found by the exercise's name, and is shown
-in place of the exercise's animation or photos, which remain the fallback
+in place of the exercise's animation, which remains the fallback
 (ADR-0030). Nothing about it is stored.
 
 **Workout** — One training session: a name, a start time, an end time once

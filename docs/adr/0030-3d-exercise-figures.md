@@ -1,6 +1,6 @@
 # 0030. 3D exercise figures: one posable body instead of pictograms and photos
 
-- Status: accepted
+- Status: accepted; superseded in part by ADR-0031
 - Date: 2026-12-30
 - Supersedes in part: ADR-0021 and ADR-0022 (a pictogram is no longer the
   first choice), ADR-0025 ("a pictogram wins" over photos stays, but a figure

@@ -12,8 +12,8 @@ export default defineConfig({
 			// The service worker is registered as a classic script, so bundle it as one.
 			injectManifest: {
 				rollupFormat: "iife",
-				// jpg: the exercise photos (ADR-0025); bin: the 3D figure (ADR-0030). Both show offline.
-				globPatterns: ["**/*.{js,css,html,jpg,bin}"],
+				// bin: the 3D figure (ADR-0030), so it shows offline.
+				globPatterns: ["**/*.{js,css,html,bin}"],
 			},
 			registerType: "autoUpdate",
 			injectRegister: "auto",

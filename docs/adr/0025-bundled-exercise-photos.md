@@ -1,6 +1,6 @@
 # 0025. Exercise photos: bundle free-exercise-db stills where there is no pictogram
 
-- Status: accepted; superseded in part by ADR-0030
+- Status: superseded by ADR-0031
 - Date: 2026-12-08
 
 ## Context

@@ -9,12 +9,12 @@ export function describeInstructionsPlan(plan: InstructionsImportPlan) {
 	const gainText =
 		gaining.length === 0
 			? "Nothing to add."
-			: `${formatQuantity(gaining.length, "exercise gains", "exercises gain")} instructions.`;
+			: `${formatQuantity(gaining.length, "exercise gains", "exercises gain")} details.`;
 	let keptText = "";
 	if (kept > 0) {
 		keptText =
 			gaining.length === 0
-				? ` ${formatQuantity(kept, "already has", "already have")} instructions and ${kept === 1 ? "is" : "are"} kept.`
+				? ` ${formatQuantity(kept, "already has", "already have")} them and ${kept === 1 ? "is" : "are"} kept.`
 				: ` ${formatQuantity(kept, "already has them and is", "already have them and are")} kept.`;
 	}
 	return {
@@ -37,8 +37,8 @@ export function InstructionsImport() {
 	return (
 		<div className="stack">
 			<p className="lead">
-				Add how-to instructions to the exercises in your library that have none.
-				What you wrote is kept.
+				Add how-to instructions, and muscles for some, to the exercises in your
+				library that have none. What you wrote is kept.
 			</p>
 			{state.step === "idle" && (
 				<button type="button" className="primary" onClick={choose}>
@@ -60,7 +60,7 @@ export function InstructionsImport() {
 			{state.step === "done" && (
 				<>
 					<p className="notice" role="status">
-						Added instructions to{" "}
+						Added details to{" "}
 						{formatQuantity(
 							state.result.exercisesUpdated,
 							"exercise",

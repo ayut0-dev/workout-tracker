@@ -8,10 +8,9 @@ import type {
 	AnimationImportPlan,
 	AnimationImportResult,
 } from "../db/types";
-import { readBundledAnimations } from "../lib/bundledAnimations";
 import { requestPersistentStorage } from "../lib/persistentStorage";
 
-/** Where the animation import is: pick a file or the shipped one → preview → done. */
+/** Where the animation import is: pick a file → preview → done. */
 export type AnimationImportState =
 	| { step: "idle" }
 	| { step: "busy"; message: string }
@@ -69,11 +68,6 @@ export function useAnimationImport() {
 					return;
 				}
 				await showPreview(await file.text());
-			}),
-		/** Reads the animations the app ships (ADR-0022) and shows what importing does. */
-		chooseBundled: () =>
-			run("Reading the animations…", async () => {
-				await showPreview(await readBundledAnimations());
 			}),
 		/** Saves the previewed animations. */
 		confirm: (entries: AnimationEntry[]) =>

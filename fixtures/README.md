@@ -5,14 +5,11 @@ Test data for the Strong CSV import, the program import and the animation file.
 **Personal data never goes in this repo.** It is public. Every file checked in
 here is synthetic: made-up workouts, not anyone's real training log.
 
-The animation file the app ships (`src/assets/exercise-animations.json`,
-ADR-0022) is not a fixture and not personal data: it holds only exercise
-names, instructions and pose keyframes the owner confirmed as public, without
-the generating tool's notes. Don't add to it anything that has not been
-confirmed that way, and don't use it as test data in place of
-`animation-sample.json`. The starter exercise list
-(`src/assets/starter-exercises.json`, ADR-0023) is the same: app data, not a
-fixture, holding only names already public in the repo.
+The files the app ships in `src/assets/` are not fixtures and not personal
+data: the instructions (ADR-0024) hold only wording and muscles the owner
+confirmed as public, and the starter exercise list (ADR-0023) only names
+already public in the repo. Don't add to them anything that has not been
+confirmed that way.
 
 - `strong-sample.csv`: a synthetic Strong export used by
   `src/lib/strongCsv.test.ts`. Its weights are in kg and its distances in km.

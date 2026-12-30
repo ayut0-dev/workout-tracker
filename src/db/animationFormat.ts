@@ -469,7 +469,8 @@ function readMuscles(
 }
 
 /** What the file states about the exercise; undefined when it states nothing. */
-function readInfo(
+/** Reads what a file states about an exercise; `raw` holds only info fields. */
+export function readExerciseInfo(
 	problems: string[],
 	path: string,
 	value: unknown,
@@ -590,7 +591,7 @@ function readEntry(
 	const info =
 		raw.info === undefined
 			? undefined
-			: readInfo(problems, joinPath(path, "info"), raw.info);
+			: readExerciseInfo(problems, joinPath(path, "info"), raw.info);
 
 	if (problems.length > before || exercise === undefined || !animation) {
 		return undefined;

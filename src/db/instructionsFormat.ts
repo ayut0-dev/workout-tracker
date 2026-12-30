@@ -1,16 +1,12 @@
+import { readExerciseInfo } from "./animationFormat";
 import {
-	INSTRUCTIONS_ENTRY_KEYS,
 	INSTRUCTIONS_FILE_KEYS,
 	INSTRUCTIONS_FORMAT,
 	INSTRUCTIONS_FORMAT_VERSION,
 	INSTRUCTIONS_LIMITS,
 } from "./constants";
 import { normalizeExerciseName, tidyExerciseName } from "./index";
-import {
-	checkInstructionsUrl,
-	MAX_INSTRUCTIONS_LENGTH,
-	tidyInstructions,
-} from "./instructions";
+import { MAX_INSTRUCTIONS_LENGTH, tidyInstructions } from "./instructions";
 import {
 	addProblem,
 	capProblems,
@@ -27,9 +23,10 @@ import type { InstructionsEntry, InstructionsParseResult } from "./types";
 
 /**
  * Reading an instructions file (ADR-0024): how-to text, and optionally a
- * link, for exercises by name. Pure: writes nothing. Like a program file,
- * every problem is reported with its JSON path. The text and link follow the
- * same rules as the library form (`./instructions`).
+ * link, muscles and other attributes (ADR-0031), for exercises by name.
+ * Pure: writes nothing. Like a program file, every problem is reported with
+ * its JSON path. The text and link follow the same rules as the library form
+ * (`./instructions`).
  */
 
 /** The names seen so far, by normalized name, with where each was given. */
@@ -75,22 +72,6 @@ function readText(
 	return text;
 }
 
-function readUrl(
-	problems: string[],
-	path: string,
-	value: unknown,
-): string | undefined {
-	if (typeof value !== "string") {
-		addProblem(problems, path, "must be text.");
-		return undefined;
-	}
-	const url = tidyInstructions(value);
-	if (url === undefined) return undefined;
-	const problem = checkInstructionsUrl(url);
-	if (problem !== undefined) addProblem(problems, path, problem);
-	return url;
-}
-
 function readEntry(
 	problems: string[],
 	path: string,
@@ -99,7 +80,6 @@ function readEntry(
 ): InstructionsEntry | undefined {
 	const raw = readObject(problems, path, value);
 	if (!raw) return undefined;
-	checkUnknownKeys(problems, path, raw, INSTRUCTIONS_ENTRY_KEYS);
 	const exercise = readName(
 		problems,
 		joinPath(path, "exercise"),
@@ -111,18 +91,10 @@ function readEntry(
 		joinPath(path, "instructions"),
 		raw.instructions,
 	);
-	const url =
-		raw.instructionsUrl === undefined
-			? undefined
-			: readUrl(
-					problems,
-					joinPath(path, "instructionsUrl"),
-					raw.instructionsUrl,
-				);
+	const { exercise: _name, instructions: _text, ...rest } = raw;
+	const info = readExerciseInfo(problems, path, rest);
 	if (exercise === undefined || text === undefined) return undefined;
-	const entry: InstructionsEntry = { exercise, info: { instructions: text } };
-	if (url !== undefined) entry.info.instructionsUrl = url;
-	return entry;
+	return { exercise, info: { ...info, instructions: text } };
 }
 
 function checkEnvelope(file: Record<string, unknown>, problems: string[]) {

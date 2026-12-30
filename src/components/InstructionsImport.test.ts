@@ -26,7 +26,7 @@ describe("describeInstructionsPlan", () => {
 				{ key: "a", text: "Dead Hang" },
 				{ key: "b", text: "Side Plank (archived)" },
 			],
-			summary: "2 exercises gain instructions. 1 already has them and is kept.",
+			summary: "2 exercises gain details. 1 already has them and is kept.",
 			unmatched: "Not in your library (skipped): Pogo Jump, Broad Jump",
 		});
 	});
@@ -38,7 +38,7 @@ describe("describeInstructionsPlan", () => {
 		});
 
 		expect(lines.summary).toBe(
-			"Nothing to add. 2 already have instructions and are kept.",
+			"Nothing to add. 2 already have them and are kept.",
 		);
 		expect(lines.unmatched).toBeUndefined();
 	});

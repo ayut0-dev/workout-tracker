@@ -71,6 +71,29 @@ describe("importInstructions", () => {
 		});
 	});
 
+	it("fills empty muscles and keeps the lifter's own", async () => {
+		const entry: InstructionsEntry = {
+			exercise: "Squat",
+			info: {
+				instructions: "Text.",
+				primaryMuscles: ["quads"],
+				category: "strength",
+			},
+		};
+		const squat = await addExercise({
+			name: "Squat",
+			primaryMuscles: ["glutes"],
+		});
+
+		await importInstructions([entry], database);
+
+		expect(await database.exercises.get(squat.id)).toEqual({
+			...squat,
+			instructions: "Text.",
+			category: "strength",
+		});
+	});
+
 	it("changes nothing the second time", async () => {
 		await addExercise({ name: "Squat" });
 		await importInstructions([buildEntry("Squat")], database);
