@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>3D exercise figures</title>
+<meta name="claude:search" content="A prototype viewer for looping 3D exercise animations. Pick one of seven lifts or mobility drills, drag to turn the figure, slow it down or scrub the rep, and see which muscles work. Three of them play beside the flat stick-figure pictogram they would replace.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f7,#0f151b);--surface:light-dark(#fff,#172029);--ink:light-dark(#1d2430,#eef1f5);--muted:light-dark(#5a6472,#9ba6b3);--line:light-dark(#dde2e8,#2a3541);--accent:light-dark(#2f5fd0,#7fa2f5);--on:light-dark(#fff,#0f151b);--main:#e4572e;--help:#efa96e;
+--pict-ink:light-dark(#1d2430,#eef1f5);--pict-far:light-dark(#9aa4b1,#5d6673);--pict-env:light-dark(#e3e6ea,#2a3039);--pict-prop:#e0662b;--pict-line:light-dark(#9aa4b1,#5d6673)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.1;margin:0 0 14px}
+h2{font-size:22px;line-height:1.2;margin:0 0 12px}
+h3{font-size:14px;font-weight:600;color:var(--muted);margin:0 0 8px}
+p{margin:0 0 12px;max-width:65ch}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#pick{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px}#pick button{flex:none}
+.cols{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:20px;align-items:start}
+.stage{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+#view{display:block;width:100%;height:min(62vh,600px);min-height:340px;touch-action:pan-y;cursor:grab}
+#view:active{cursor:grabbing}
+#now{position:absolute;left:18px;top:14px;font-weight:600;font-size:18px;margin:0}
+fieldset{border:0;margin:0;padding:0}#wait[hidden],#old[hidden],#noold[hidden]{display:none}#wait{position:absolute;inset:0;display:grid;place-items:center;margin:auto;color:var(--muted);text-align:center;padding:24px}
+fieldset.bar{margin-top:12px}.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.bar label{display:flex;align-items:center;gap:10px;flex:1 1 180px;font-size:15px;color:var(--muted);min-height:44px}
+input[type=range]{flex:1;accent-color:var(--accent);height:44px;margin:0}
+.muscles{list-style:none;margin:0 0 22px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.muscles li{padding:4px 12px;border-radius:99px;font-size:15px;background:var(--main);color:#fff;font-weight:600}
+.muscles .help{background:var(--help);color:#33200f}
+#old svg{display:block;width:100%;height:240px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}#view{height:52vh}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
+</head><body><main>
+<h1>3D exercise figures</h1>
+<fieldset id="pick" aria-label="Exercise"></fieldset>
+<div class="cols">
+<div>
+<div class="stage"><canvas id="view" role="img" aria-label="Exercise animation. Drag to turn."></canvas><p id="now" aria-hidden="true"></p><p id="wait">Loading the figure</p></div>
+<div class="bar">
+<button type="button" id="play" aria-pressed="true">Pause</button><button type="button" id="slow" aria-pressed="false">Half speed</button><button type="button" id="muscle" aria-pressed="true">Muscles</button>
+<label for="scrub">Rep<input id="scrub" type="range" min="0" max="1000" value="0"></label>
+</div>
+<fieldset class="bar" id="angles" aria-label="Camera angle"></fieldset>
+</div>
+<div>
+<h2 id="title">Squat (Barbell)</h2>
+<h3>Main muscles</h3><ul class="muscles" id="main"></ul>
+<h3>Also working</h3><ul class="muscles" id="help"></ul>
+<div id="old"><h3>In the app today</h3><div id="oldpic"></div></div>
+<p id="noold">The app shows two still photos for this one today, not an animation.</p>
+</div>
+</div>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const fail = () => { $("wait").hidden = false; $("wait").textContent = "This browser could not start the 3D view. Try another browser, or turn on hardware acceleration."; };
+try {
+	const [{ Stage, repSeconds }, { EXERCISES }, { CURRENT, buildPictogramScene }] = await Promise.all([import("./stage.js"), import("./exercises.js"), import("./current.js")]);
+	const stage = new Stage($("view"));
+	const themed = matchMedia("(prefers-color-scheme: dark)");
+	const paint = () => {
+		const set = document.documentElement.dataset.theme, dark = set ? set === "dark" : themed.matches;
+		stage.setColors(dark
+			? { skin: "#cfc9c1", shorts: "#4d5a6b", shoe: "#8a95a5", main: "#ee5a2c", help: "#f0a868", steel: "#c3cad4", dark: "#66727f", pad: "#3f4c5b", foam: "#5f8df0", shadow: 0.5, sky: "#dfe8f5", ground: "#5c6675" }
+			: { skin: "#d9d3cb", shorts: "#59616e", shoe: "#3a414c", main: "#e4572e", help: "#f2b179", steel: "#aab2bd", dark: "#39414d", pad: "#5b6573", foam: "#3f7fd6", shadow: 0.2, sky: "#ffffff", ground: "#b9bec8" });
+	};
+	paint(); themed.addEventListener("change", paint);
+	const themeWatch = new MutationObserver(paint); themeWatch.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+
+	let exercise, t = 0, last = 0, playing = !matchMedia("(prefers-reduced-motion: reduce)").matches, speed = 1, muscles = true;
+	const label = (m) => m.replace("-", " ").replace(/^./, (c) => c.toUpperCase());
+	const slug = (s) => s.toLowerCase().replace(/[^a-z]+/g, "-").replace(/-$/, "");
+	const select = (e, jump) => {
+		exercise = e; t = 0; stage.setExercise(e, jump);
+		$("title").textContent = e.name;
+		$("main").innerHTML = e.primary.map((m) => `<li>${label(m)}</li>`).join("");
+		$("help").innerHTML = e.secondary.map((m) => `<li class="help">${label(m)}</li>`).join("");
+		$("old").hidden = !e.current; $("noold").hidden = !!e.current;
+		for (const [i, b] of [...$("pick").children].entries()) { b.setAttribute("aria-pressed", EXERCISES[i] === e); if (EXERCISES[i] === e && !jump) b.scrollIntoView({ block: "nearest", inline: "center" }); }
+	};
+	EXERCISES.forEach((e) => { const b = document.createElement("button"); b.textContent = e.name.replace(/ \(.*| Single-Arm Dumbbell/, ""); b.onclick = () => select(e); $("pick").append(b); });
+	for (const [name, yaw, pitch] of [["Best angle"], ["Front", 0, 6], ["Side", 90, 6], ["Back", 180, 10], ["Above", 40, 60]]) {
+		const b = document.createElement("button"); b.textContent = name; $("angles").append(b);
+		b.onclick = () => stage.setView(yaw ?? exercise.view[0], pitch ?? exercise.view[1]);
+	}
+	const showPlay = () => { $("play").textContent = playing ? "Pause" : "Play"; $("play").setAttribute("aria-pressed", playing); };
+	showPlay();
+	$("play").onclick = () => { playing = !playing; showPlay(); };
+	$("slow").onclick = () => { speed = speed === 1 ? 0.5 : 1; $("slow").setAttribute("aria-pressed", speed !== 1); };
+	$("muscle").onclick = () => { muscles = !muscles; stage.figure.uniforms.show.value = +muscles; $("muscle").setAttribute("aria-pressed", muscles); };
+	$("scrub").oninput = (ev) => { playing = false; showPlay(); t = (ev.target.value / 1000) * repSeconds(exercise) * 0.9999; };
+	let drag = null;
+	$("view").onpointerdown = (ev) => { drag = [ev.clientX, ev.clientY]; $("view").setPointerCapture(ev.pointerId); };
+	$("view").onpointermove = (ev) => { if (!drag) return; stage.orbit(ev.clientX - drag[0], ev.clientY - drag[1]); drag = [ev.clientX, ev.clientY]; };
+	$("view").onpointerup = $("view").onpointercancel = () => { drag = null; };
+
+	const paintOf = { ink: "var(--pict-ink)", far: "var(--pict-far)", prop: "var(--pict-prop)", env: "var(--pict-env)", line: "var(--pict-line)", surface: "var(--surface)", none: "none" };
+	const svg = (s) => {
+		const st = s.stroke ? ` stroke="${paintOf[s.stroke]}" stroke-width="${s.strokeWidth}"` : "";
+		if (s.kind === "line") return `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}"${st} stroke-linecap="${s.linecap}" opacity="${s.opacity ?? 1}"/>`;
+		if (s.kind === "polygon") return `<polygon points="${s.points.join(" ")}" fill="${paintOf[s.fill]}"${st} stroke-linejoin="round"/>`;
+		if (s.kind === "rect") return `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="${s.rx}" fill="${paintOf[s.fill]}"/>`;
+		return `<circle cx="${s.cx}" cy="${s.cy}" r="${s.r}" fill="${paintOf[s.fill]}"${st}/>`;
+	};
+	select(EXERCISES.find((e) => slug(e.name) === location.hash.slice(1)) ?? EXERCISES[0], true);
+	$("wait").hidden = true;
+	const loop = (now) => {
+		if (playing) t += Math.min(0.1, (now - last) / 1000) * speed;
+		last = now;
+		const cycle = repSeconds(exercise), at = (t % cycle) / cycle;
+		const { phase } = stage.draw(t);
+		$("now").textContent = exercise.words[phase];
+		if (playing) $("scrub").value = at * 1000;
+		if (exercise.current) {
+			const s = buildPictogramScene(CURRENT[exercise.name], at, { showProps: true });
+			$("oldpic").innerHTML = `<svg viewBox="${s.viewBox.join(" ")}" role="img" aria-label="Current pictogram">${s.shapes.map(svg).join("")}</svg>`;
+		}
+		requestAnimationFrame(loop);
+	};
+	requestAnimationFrame((now) => { last = now; loop(now); });
+} catch (error) { console.error(error); fail(); }
+</script></body></html>
