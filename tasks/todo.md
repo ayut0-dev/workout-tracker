@@ -285,3 +285,134 @@ the lifter adds the exercises to a workout or template.
 Review: lint, typecheck, build and test pass (1056 passed, 2 skipped). In the
 built app at 390px, the two Settings imports add all ten, and the workout card
 shows the text and the video link.
+
+---
+
+# #160 Build a summary of the workout history for block planning (ADR-0032)
+
+Class: feature. One issue, one PR. Status: **approved by the
+owner 2026-12-31**, with both additions. Built.
+
+Builds the summary only: no network request, no screen, no stored data, no
+schema change.
+
+## Sizes measured (2026-12-31)
+
+- Block 1 repeated for 8 weeks (40 workouts, 958 sets), written as plain JSON:
+  about 53,000 characters.
+- Monthly bests: about 45 characters per exercise and month. At 20 exercises a
+  month, 5 years are about 54,000 characters and 10 years about 108,000.
+- So 5 years of history come to about 114,000 characters with the exercise
+  list. The real history is only on the phone, so this is an estimate.
+
+## Decisions
+
+1. **Size limit: 200,000 bytes** of JSON. Room for 5 years of history with
+   plenty to spare. Over the limit, in this order, stopping as soon as it fits:
+   1. Shorten the detailed weeks one at a time, down to 4. What drops out
+      moves to the monthly bests.
+   2. Turn monthly bests into yearly bests, oldest year first.
+   3. Still too big: return "too large" instead of cutting anything silently.
+
+   Every exercise and every year trained stays. The issue says every *month*,
+   which cannot be promised together with a limit, so that line changes.
+2. **Cardio with time and distance:** the longest distance; on a tie, the
+   shorter time. If no set has a distance, the longest time.
+3. **0 kg sets logged by weight and reps:** the most reps. A set with a weight
+   always beats a 0 kg set.
+4. **8 weeks: whole weeks from Monday** (**Week** in `GLOSSARY.md`): the
+   current week so far, plus the 8 full weeks before it. Reuses `startOfWeek`
+   and `addWeeks`.
+
+## Two additions
+
+- **Mark deload workouts** (`deload: true`), taken from the workout's program
+  link. Without it, a planned light week looks like lost strength.
+- **Mark archived exercises** (`archived: true`), so their history counts but
+  the planner can avoid choosing them.
+
+## Shape
+
+```ts
+interface TrainingSummary {
+  version: 1;
+  exercises: {
+    name: string;
+    measure: SetMeasure;
+    archived?: true;
+    // plus the ExerciseAttributes that are set
+    allTimeBests: BestSet[]; // empty when never done
+    olderBests: BestSet[]; // one per month, or per year when condensed
+  }[];
+  recentWorkouts: {
+    date: string; // local "YYYY-MM-DD"
+    deload?: true;
+    exercises: { name: string; sets: SummarySet[] }[];
+  }[];
+  programs: { programId: string; name: string; blocks: number[] }[];
+}
+```
+
+- `SummarySet`: weightKg, reps, seconds, distanceM, rpe, warmup, repMin, repMax,
+  targetRir; only the fields that are set. Same names as the program format, so
+  the model reads and writes one vocabulary.
+- `BestSet`: a period ("2025-03" or "2025") or a date, and the set's values.
+- All-time bests cover the whole history. For weight and reps: the best
+  Estimated 1RM and the heaviest set. For other measures: the one best set.
+- Weights are always kilograms, unrounded, as stored.
+
+## Rules
+
+- Fields are copied one by one, never by spreading a record, so no note or
+  instruction text can slip in. Workout and template names are free text and
+  are left out too.
+- Only finished workouts and complete sets. Warm-ups appear in the detailed
+  weeks, marked, but are never a best.
+- Every exercise in the library is listed; an archived one only if it has
+  history.
+- Imported blocks come from templates **and** from workouts' `source.program`,
+  so a block whose templates were deleted keeps its number.
+
+## Steps
+
+- [x] Owner approves this plan (2026-12-31).
+- [x] Test first: `src/lib/trainingSummary.ts`, choosing the best set for every
+  measure (0 kg, warm-up, ties, distance missing).
+- [x] Test first: the same file, `buildTrainingSummary(history, now)`: week
+  boundary, active workout, incomplete sets, empty history, an exercise last
+  done years ago, archived, deload, daylight-saving change.
+- [x] Test first: private text. Put a marker in every note, instruction, link
+  and workout name, and check that it is nowhere in the JSON.
+- [x] Test first: the size steps above, each on its own, and "too large".
+- [x] Test first: `src/db/trainingHistory.ts`, `readTrainingHistory`: one
+  read-only transaction over the existing queries, including a deleted block.
+- [x] Docs in the same PR: ADR-0032 (yearly bests over the limit, and the cost
+  below), and the *month* line in #160.
+- [x] Self-review, verify commands, PR, Claude review.
+
+## Cost correction for ADR-0032
+
+The ADR assumes 15,000 input tokens. With 5 years of history it is closer to
+46,000 (assuming 2.5 characters a token). With Opus 5.6, before retries:
+
+| Per month | ADR now | With 5 years of history |
+| --- | --- | --- |
+| One 4-week block | $0.46 | about $0.58 |
+| Two 2-week blocks | $0.52, up to $0.92 | about $0.76, up to $1.16 |
+
+A summary at the size limit would cost about $0.32 in input for each plan.
+
+## Known limit
+
+For an assisted exercise the logged weight may be help, not load, so "heaviest"
+is not "best". The app's own progress charts have the same limit. Not changed
+here.
+
+## Review
+
+Built as planned. Lint, typecheck, build and test pass (1499 passed, 2 skipped).
+Leaking a set's note on purpose makes the private-text test fail.
+
+One case the plan did not name: an exercise's measure can be changed after sets
+were logged. A period with no set for the current measure then takes its best
+from what those sets do hold, so no period vanishes.

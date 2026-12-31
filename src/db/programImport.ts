@@ -57,7 +57,7 @@ export function buildProgramTemplateName(
 }
 
 /** A program id compared ignoring case and spacing, as exercise names are. */
-function buildProgramKey(programId: string): string {
+export function buildProgramKey(programId: string): string {
 	return normalizeExerciseName(programId);
 }
 
