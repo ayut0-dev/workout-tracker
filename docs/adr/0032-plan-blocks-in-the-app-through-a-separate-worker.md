@@ -115,9 +115,15 @@ Start with Claude Opus 5.6 ($4 per million input tokens, $20 per million output
 tokens), set in the worker's configuration. `programs/block-1.json`, four weeks
 of five days, is about 30,000 characters without whitespace. Assuming 15,000
 tokens in and 20,000 out, including thinking, a plan costs about $0.46, or
-$0.23 with Claude Sonnet 5.6. One 4-week block a month, or two 2-week blocks,
-is then about $0.50 a month with Opus 5.6, before retries. These are
-estimates: measure real plans before setting the monthly limit.
+$0.23 with Claude Sonnet 5.6. Per month with Opus 5.6, before retries:
+
+- One 4-week block: about $0.46.
+- Two 2-week blocks: about $0.52. The input is the same, but a plan half as
+  long is assumed to need half the output (10,000 tokens), so about $0.26 each.
+  If thinking does not shrink with the plan, this is up to $0.92.
+
+These are estimates: measure real plans of both lengths before setting the
+monthly limit.
 
 ## Consequences
 
