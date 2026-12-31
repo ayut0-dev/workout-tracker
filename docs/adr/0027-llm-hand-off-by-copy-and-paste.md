@@ -5,8 +5,10 @@
 
 > Superseded in part by [ADR-0032](0032-plan-blocks-in-the-app-through-a-separate-worker.md):
 > the app now gets a plan from a model through a separate worker, so the copy
-> and paste hand-off is not built. What the summary holds, and leaving weights
-> during a workout to the Progression rule, still stand.
+> and paste hand-off is not built. The summary covers the whole workout history,
+> not only recent workouts. Leaving out the Body log, notes, settings and
+> animations, and leaving weights during a workout to the Progression rule,
+> still stand.
 
 ## Context
 
