@@ -65,9 +65,15 @@ cannot be relied on to wake up and send them.
   8 weeks; and for all older finished workouts, each exercise's best set per
   month and its all-time bests. Sending every old set would cost more and add
   little.
-- If that is over the size limit, the detailed weeks are shortened first. What
-  drops out of them moves to the monthly level, so no exercise and no period
-  disappears.
+- The summary may take at most 200,000 bytes of JSON. Over that, detail is given
+  up in this order, stopping as soon as it fits: the detailed weeks are
+  shortened one at a time, down to 4, and what drops out moves to the monthly
+  bests; then monthly bests become yearly bests, oldest year first. Every
+  exercise and every year trained stays. If it is still too large, no summary
+  is made, rather than cutting something silently.
+- Workouts done in a planned deload week and archived exercises are marked, so
+  a light week does not look like lost strength and the plan can avoid
+  exercises no longer used.
 - Also the exercises, the programs already imported, the chosen length and the
   typed goal.
 - The Body log, free-text notes, settings and animations are left out. Adding
@@ -113,14 +119,18 @@ cannot be relied on to wake up and send them.
 
 Start with Claude Opus 5.6 ($4 per million input tokens, $20 per million output
 tokens), set in the worker's configuration. `programs/block-1.json`, four weeks
-of five days, is about 30,000 characters without whitespace. Assuming 15,000
-tokens in and 20,000 out, including thinking, a plan costs about $0.46, or
-$0.23 with Claude Sonnet 5.6. Per month with Opus 5.6, before retries:
+of five days, is about 30,000 characters without whitespace. A summary of 5
+years of history is estimated at 114,000 characters, about 46,000 tokens at 2.5
+characters a token (#160; this replaces an earlier guess of 15,000). With
+20,000 tokens out, including thinking, a plan costs about $0.58, or $0.29 with
+Claude Sonnet 5.6. Per month with Opus 5.6, before retries:
 
-- One 4-week block: about $0.46.
-- Two 2-week blocks: about $0.52. The input is the same, but a plan half as
-  long is assumed to need half the output (10,000 tokens), so about $0.26 each.
-  If thinking does not shrink with the plan, this is up to $0.92.
+- One 4-week block: about $0.58.
+- Two 2-week blocks: about $0.76. The input is the same, but a plan half as
+  long is assumed to need half the output (10,000 tokens), so about $0.38 each.
+  If thinking does not shrink with the plan, this is up to $1.16.
+
+A summary at the size limit costs about $0.32 in input for each plan.
 
 These are estimates: measure real plans of both lengths before setting the
 monthly limit.
