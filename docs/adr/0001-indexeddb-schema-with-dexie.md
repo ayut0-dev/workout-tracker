@@ -1,7 +1,11 @@
 # 0001. Store records in IndexedDB with Dexie, one numbered version per schema change
 
-- Status: accepted
+- Status: accepted; amended by ADR-0032
 - Date: 2026-11-03
+
+> Amended by [ADR-0032](0032-plan-blocks-in-the-app-through-a-separate-worker.md):
+> records still live only on the phone, but a summary of the workout history
+> is sent to a model when the lifter asks for a plan.
 
 ## Context
 

@@ -1,7 +1,14 @@
 # 0027. LLM hand-off by copy and paste, no model calls from the app
 
-- Status: accepted
+- Status: accepted; superseded in part by ADR-0032
 - Date: 2026-12-27
+
+> Superseded in part by [ADR-0032](0032-plan-blocks-in-the-app-through-a-separate-worker.md):
+> the app now gets a plan from a model through a separate worker, so the copy
+> and paste hand-off is not built. The summary covers the whole workout history,
+> not only recent workouts. Leaving out the Body log, notes, settings and
+> animations, and leaving weights during a workout to the Progression rule,
+> still stand.
 
 ## Context
 
